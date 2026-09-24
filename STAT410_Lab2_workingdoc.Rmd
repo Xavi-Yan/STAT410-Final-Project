@@ -1,0 +1,215 @@
+---
+title: "Lab 2 Working Document"
+author: "[YOUR NAME HERE]"
+output: pdf_document
+date: "9/16/2026"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r data}
+hours <- c(1, 2, 3, 3, 4, 5, 5, 6, 7, 7, 8, 9)
+score <- c(50, 55, 58, 62, 65, 68, 70, 75, 78, 80, 85, 90)
+```
+
+# Section A
+
+### Exercise A.1
+```{r A.1}
+### Your code here:
+
+
+
+
+```
+
+
+### Exercise A.2
+```{r A.2}
+### Your code here:
+
+
+
+
+```
+
+
+### Exercise A.3
+```{r A.3}
+### Your code here:
+
+
+
+
+```
+
+
+### Exercise A.4
+```{r A.4}
+### Your code here:
+
+
+
+
+```
+
+
+### Exercise A.5
+```{r A.5}
+### Your code here:
+
+
+
+
+```
+
+
+### Exercise A.6
+```{r residual-plots, fig.width=8, fig.height=4}
+### Your code here:
+
+
+
+
+```
+**Your written response:**
+
+
+### Exercise A.7
+```{r A.7}
+### Your code here:
+
+
+
+
+```
+**Your written response:**
+
+
+
+### Exercise A.8
+```{r A.8}
+### Your code here:
+
+
+
+
+```
+
+
+### Exercise A.9
+```{r A.9}
+### Your code here:
+
+
+
+
+```
+
+**Your written response:**
+
+
+
+
+### Exercise A.10
+```{r A.10}
+### Your code here:
+
+
+
+
+```
+
+
+### Exercise A.11
+```{r A.11}
+### Your code here:
+
+
+
+
+```
+
+
+# Section B
+
+```{r load-data}
+data(trees)
+```
+
+### Exercise B.1
+```{r B.1}
+### Your code here:
+
+
+
+
+```
+**Your written response:**
+
+
+### Exercise B.2
+```{r B.2}
+### Your code here:
+
+
+
+
+```
+**Your written response:**
+
+
+### Exercise B.3
+```{r B.3}
+### Your code here:
+
+
+
+
+```
+**Your written response:**
+
+
+### Exercise B.4
+```{r B.4}
+### Your code here:
+
+
+
+
+```
+**Your written response:**
+
+
+### Exercise B.5
+```{r B.5}
+### Your code here:
+
+
+
+
+```
+**Your written response:**
+
+
+### Exercise B.6
+```{r B.6}
+### Your code here:
+
+
+
+
+```
+**Your written response:**
+
+
+### Exercise B.7
+```{r B.7}
+### Your code here:
+
+
+
+
+```
