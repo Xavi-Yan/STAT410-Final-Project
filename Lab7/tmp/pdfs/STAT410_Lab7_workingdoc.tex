@@ -1,0 +1,683 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[
+  10pt,
+]{article}
+\usepackage{xcolor}
+\usepackage[margin=0.8in]{geometry}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{color}
+\usepackage{fancyvrb}
+\newcommand{\VerbBar}{|}
+\newcommand{\VERB}{\Verb[commandchars=\\\{\}]}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\}}
+% Add ',fontsize=\small' for more characters per line
+\usepackage{framed}
+\definecolor{shadecolor}{RGB}{248,248,248}
+\newenvironment{Shaded}{\begin{snugshade}}{\end{snugshade}}
+\newcommand{\AlertTok}[1]{\textcolor[rgb]{0.94,0.16,0.16}{#1}}
+\newcommand{\AnnotationTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\AttributeTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{#1}}
+\newcommand{\BaseNTok}[1]{\textcolor[rgb]{0.00,0.00,0.81}{#1}}
+\newcommand{\BuiltInTok}[1]{#1}
+\newcommand{\CharTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\CommentTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textit{#1}}}
+\newcommand{\CommentVarTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\ConstantTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{#1}}
+\newcommand{\ControlFlowTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{\textbf{#1}}}
+\newcommand{\DataTypeTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{#1}}
+\newcommand{\DecValTok}[1]{\textcolor[rgb]{0.00,0.00,0.81}{#1}}
+\newcommand{\DocumentationTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\ErrorTok}[1]{\textcolor[rgb]{0.64,0.00,0.00}{\textbf{#1}}}
+\newcommand{\ExtensionTok}[1]{#1}
+\newcommand{\FloatTok}[1]{\textcolor[rgb]{0.00,0.00,0.81}{#1}}
+\newcommand{\FunctionTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{\textbf{#1}}}
+\newcommand{\ImportTok}[1]{#1}
+\newcommand{\InformationTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\KeywordTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{\textbf{#1}}}
+\newcommand{\NormalTok}[1]{#1}
+\newcommand{\OperatorTok}[1]{\textcolor[rgb]{0.81,0.36,0.00}{\textbf{#1}}}
+\newcommand{\OtherTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{#1}}
+\newcommand{\PreprocessorTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textit{#1}}}
+\newcommand{\RegionMarkerTok}[1]{#1}
+\newcommand{\SpecialCharTok}[1]{\textcolor[rgb]{0.81,0.36,0.00}{\textbf{#1}}}
+\newcommand{\SpecialStringTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\StringTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\VariableTok}[1]{\textcolor[rgb]{0.00,0.00,0.00}{#1}}
+\newcommand{\VerbatimStringTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\WarningTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\usepackage{longtable,booktabs,array}
+\newcounter{none} % for unnumbered tables
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\usepackage{float}
+\floatplacement{figure}{H}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+\hypersetup{
+  pdftitle={Lab 7 Working Document},
+  pdfauthor={Xavier Yan},
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\title{Lab 7 Working Document}
+\author{Xavier Yan}
+\date{November 29, 2026}
+
+\begin{document}
+\maketitle
+
+\section{Section A: Multiple regression inference with a real data
+set}\label{section-a-multiple-regression-inference-with-a-real-data-set}
+
+\subsection{Exercise A.1 Fitting and interpreting the
+model}\label{exercise-a.1-fitting-and-interpreting-the-model}
+
+\subsubsection{1. Fit the full model}\label{fit-the-full-model}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{car\_full }\OtherTok{\textless{}{-}} \FunctionTok{lm}\NormalTok{(mpg }\SpecialCharTok{\textasciitilde{}}\NormalTok{ wt }\SpecialCharTok{+}\NormalTok{ hp }\SpecialCharTok{+}\NormalTok{ am }\SpecialCharTok{+}\NormalTok{ wt}\SpecialCharTok{:}\NormalTok{am, }\AttributeTok{data =}\NormalTok{ mtcars)}
+\FunctionTok{summary}\NormalTok{(car\_full)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## 
+## Call:
+## lm(formula = mpg ~ wt + hp + am + wt:am, data = mtcars)
+## 
+## Residuals:
+##      Min       1Q   Median       3Q      Max 
+## -3.06390 -1.33152 -0.93473  1.21799  5.08220 
+## 
+## Coefficients:
+##               Estimate Std. Error  t value   Pr(>|t|)    
+## (Intercept) 30.9473332  2.7234109 11.36345 8.5469e-12 ***
+## wt          -2.5155855  0.8444965 -2.97880  0.0060518 ** 
+## hp          -0.0269494  0.0097959 -2.75108  0.0104767 *  
+## am          11.5548130  4.0232766  2.87199  0.0078446 ** 
+## wt:am       -3.5779098  1.4427956 -2.47985  0.0196764 *  
+## ---
+## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+## 
+## Residual standard error: 2.3321 on 27 degrees of freedom
+## Multiple R-squared:  0.869592,   Adjusted R-squared:  0.850273 
+## F-statistic: 45.0108 on 4 and 27 DF,  p-value: 1.45124e-11
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{round}\NormalTok{(}\FunctionTok{coef}\NormalTok{(car\_full)[}\FunctionTok{c}\NormalTok{(}\StringTok{"wt"}\NormalTok{, }\StringTok{"hp"}\NormalTok{, }\StringTok{"am"}\NormalTok{, }\StringTok{"wt:am"}\NormalTok{)], }\DecValTok{6}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+##        wt        hp        am     wt:am 
+## -2.515586 -0.026949 11.554813 -3.577910
+\end{verbatim}
+
+\textbf{Answer:} The fitted coefficients on \texttt{wt}, \texttt{hp},
+\texttt{am}, and \texttt{wt:am} are \textbf{-2.515586, -0.026949,
+11.554813, and -3.577910}, respectively. Thus,
+
+\[
+\widehat{mpg}=30.947333-2.515586\,wt-0.026949\,hp
+             +11.554813\,am-3.577910(wt\times am).
+\]
+
+Holding weight and transmission fixed, one additional horsepower is
+associated with a decrease of about 0.02695 predicted mpg. The weight
+coefficient is the weight slope for automatic cars. The interaction
+makes the weight slope 3.57791 mpg per 1,000 lbs more negative for
+manual cars. The manual-minus-automatic predicted mpg difference at
+weight \(wt\) is \(11.554813-3.577910\,wt\); the coefficient on
+\texttt{am} alone is the difference at \(wt=0\), outside the observed
+weight range, so it is not a constant transmission advantage.
+
+\subsubsection{2. Compute the transmission-specific weight
+slopes}\label{compute-the-transmission-specific-weight-slopes}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{weight\_slopes }\OtherTok{\textless{}{-}} \FunctionTok{c}\NormalTok{(}
+  \AttributeTok{Automatic =} \FunctionTok{unname}\NormalTok{(}\FunctionTok{coef}\NormalTok{(car\_full)[}\StringTok{"wt"}\NormalTok{]),}
+  \AttributeTok{Manual =} \FunctionTok{unname}\NormalTok{(}\FunctionTok{coef}\NormalTok{(car\_full)[}\StringTok{"wt"}\NormalTok{] }\SpecialCharTok{+} \FunctionTok{coef}\NormalTok{(car\_full)[}\StringTok{"wt:am"}\NormalTok{])}
+\NormalTok{)}
+\FunctionTok{round}\NormalTok{(weight\_slopes, }\DecValTok{6}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Automatic    Manual 
+## -2.515586 -6.093495
+\end{verbatim}
+
+\textbf{Answer:} Holding horsepower fixed, the predicted weight slopes
+are \textbf{-2.515586 mpg per 1,000 lbs for automatic cars} and
+\textbf{-6.093495 mpg per 1,000 lbs for manual cars}. An extra 1,000 lbs
+therefore costs more predicted mpg for \textbf{manual cars}, by about
+3.57791 mpg. These are adjusted associations from this fitted model, not
+causal effects of adding weight.
+
+\subsection{Exercise A.2 Partial F-test: does transmission type
+matter?}\label{exercise-a.2-partial-f-test-does-transmission-type-matter}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{car\_reduced }\OtherTok{\textless{}{-}} \FunctionTok{lm}\NormalTok{(mpg }\SpecialCharTok{\textasciitilde{}}\NormalTok{ wt }\SpecialCharTok{+}\NormalTok{ hp, }\AttributeTok{data =}\NormalTok{ mtcars)}
+\NormalTok{transmission\_test }\OtherTok{\textless{}{-}} \FunctionTok{anova}\NormalTok{(car\_reduced, car\_full)}
+\NormalTok{transmission\_test}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Analysis of Variance Table
+## 
+## Model 1: mpg ~ wt + hp
+## Model 2: mpg ~ wt + hp + am + wt:am
+##   Res.Df      RSS Df Sum of Sq       F   Pr(>F)  
+## 1     29 195.0478                                
+## 2     27 146.8450  2  48.20272 4.43145 0.021662 *
+## ---
+## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+\end{verbatim}
+
+\textbf{Answer:} The hypotheses are
+
+\[
+H_0:\beta_{am}=\beta_{wt:am}=0,
+\qquad
+H_A:\text{at least one of these coefficients is nonzero}.
+\]
+
+The reduced and full residual sums of squares are 195.047755 and
+146.845035. The full model estimates five parameters from 32
+observations, leaving \(32-5=27\) residual degrees of freedom. The
+partial F statistic is
+
+\[
+F=\frac{(195.047755-146.845035)/2}{146.845035/27}
+ =4.43145,
+\qquad F\sim F_{2,27}\text{ under }H_0.
+\]
+
+The \textbf{p-value is 0.021662}. Since this is below 0.05, I reject
+\(H_0\). Transmission type and its interaction with weight
+\textbf{jointly add statistically significant explanatory power} beyond
+weight and horsepower alone, under the usual linear-model assumptions.
+This is a joint test of two added coefficients, not just a test of the
+\texttt{am} coefficient. The diagnostics below assess those model
+assumptions.
+
+\newpage
+
+\section{Section B: Diagnosing the fitted
+model}\label{section-b-diagnosing-the-fitted-model}
+
+\subsection{Exercise B.1 Residual plot and normal QQ
+plot}\label{exercise-b.1-residual-plot-and-normal-qq-plot}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{fitted\_mpg }\OtherTok{\textless{}{-}} \FunctionTok{fitted}\NormalTok{(car\_full)}
+\NormalTok{ordinary\_residuals }\OtherTok{\textless{}{-}} \FunctionTok{resid}\NormalTok{(car\_full)}
+\NormalTok{standardized\_residuals }\OtherTok{\textless{}{-}} \FunctionTok{rstandard}\NormalTok{(car\_full)}
+
+\FunctionTok{par}\NormalTok{(}\AttributeTok{mfrow =} \FunctionTok{c}\NormalTok{(}\DecValTok{1}\NormalTok{, }\DecValTok{2}\NormalTok{), }\AttributeTok{mar =} \FunctionTok{c}\NormalTok{(}\FloatTok{4.2}\NormalTok{, }\FloatTok{4.2}\NormalTok{, }\FloatTok{2.5}\NormalTok{, }\DecValTok{1}\NormalTok{))}
+\FunctionTok{plot}\NormalTok{(fitted\_mpg, ordinary\_residuals, }\AttributeTok{pch =} \DecValTok{19}\NormalTok{, }\AttributeTok{col =} \StringTok{"steelblue4"}\NormalTok{,}
+     \AttributeTok{xlab =} \StringTok{"Fitted mpg"}\NormalTok{, }\AttributeTok{ylab =} \StringTok{"Residual (mpg)"}\NormalTok{,}
+     \AttributeTok{main =} \StringTok{"Residuals versus fitted"}\NormalTok{)}
+\FunctionTok{abline}\NormalTok{(}\AttributeTok{h =} \DecValTok{0}\NormalTok{, }\AttributeTok{lty =} \DecValTok{2}\NormalTok{, }\AttributeTok{col =} \StringTok{"gray40"}\NormalTok{)}
+\FunctionTok{lines}\NormalTok{(}\FunctionTok{lowess}\NormalTok{(fitted\_mpg, ordinary\_residuals), }\AttributeTok{col =} \StringTok{"firebrick"}\NormalTok{, }\AttributeTok{lwd =} \DecValTok{2}\NormalTok{)}
+\FunctionTok{qqnorm}\NormalTok{(standardized\_residuals, }\AttributeTok{pch =} \DecValTok{19}\NormalTok{, }\AttributeTok{col =} \StringTok{"steelblue4"}\NormalTok{,}
+       \AttributeTok{main =} \StringTok{"Normal QQ plot"}\NormalTok{, }\AttributeTok{ylab =} \StringTok{"Standardized residual"}\NormalTok{)}
+\FunctionTok{qqline}\NormalTok{(standardized\_residuals, }\AttributeTok{col =} \StringTok{"firebrick"}\NormalTok{, }\AttributeTok{lwd =} \DecValTok{2}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{center}\includegraphics[width=1\linewidth]{STAT410_Lab7_workingdoc_files/figure-latex/b1-plots-1} \end{center}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{large }\OtherTok{\textless{}{-}} \FunctionTok{which}\NormalTok{(}\FunctionTok{abs}\NormalTok{(standardized\_residuals) }\SpecialCharTok{\textgreater{}} \DecValTok{2}\NormalTok{)}
+\FunctionTok{round}\NormalTok{(}\FunctionTok{cbind}\NormalTok{(}\AttributeTok{Residual =}\NormalTok{ ordinary\_residuals[large],}
+            \AttributeTok{Standardized =}\NormalTok{ standardized\_residuals[large]), }\DecValTok{3}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+##                Residual Standardized
+## Fiat 128          5.082        2.312
+## Toyota Corolla    4.331        2.014
+\end{verbatim}
+
+\textbf{Answer:} The residuals are scattered around zero. The red LOWESS
+curve dips slightly in the middle, suggesting at most mild curvature
+rather than a strong systematic pattern. There is \textbf{no clear fan
+or funnel shape}; the vertical spread does not increase steadily with
+fitted mpg. Fiat 128 and Toyota Corolla stand out with positive
+residuals of about \textbf{5.082 and 4.331 mpg}, and standardized
+residuals of \textbf{2.312 and 2.014}, respectively. Neither exceeds 3
+in absolute standardized residual, but they warrant attention.
+
+The QQ plot departs noticeably from its reference line: the upper
+residuals lie above the line and the middle residuals flatten below it.
+This suggests right-skewness and a relatively long positive tail. Thus,
+the errors do \textbf{not look convincingly normal}, especially in the
+upper tail; normality-based inference should be interpreted with some
+caution for this small sample.
+
+\newpage
+
+\subsection{Exercise B.2 Partial residual plot for
+wt}\label{exercise-b.2-partial-residual-plot-for-wt}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{partial\_wt }\OtherTok{\textless{}{-}} \FunctionTok{resid}\NormalTok{(car\_full) }\SpecialCharTok{+} \FunctionTok{coef}\NormalTok{(car\_full)[}\StringTok{"wt"}\NormalTok{] }\SpecialCharTok{*}\NormalTok{ mtcars}\SpecialCharTok{$}\NormalTok{wt}
+\FunctionTok{plot}\NormalTok{(mtcars}\SpecialCharTok{$}\NormalTok{wt, partial\_wt, }\AttributeTok{pch =} \FunctionTok{ifelse}\NormalTok{(mtcars}\SpecialCharTok{$}\NormalTok{am }\SpecialCharTok{==} \DecValTok{1}\NormalTok{, }\DecValTok{17}\NormalTok{, }\DecValTok{16}\NormalTok{),}
+     \AttributeTok{col =} \FunctionTok{ifelse}\NormalTok{(mtcars}\SpecialCharTok{$}\NormalTok{am }\SpecialCharTok{==} \DecValTok{1}\NormalTok{, }\StringTok{"firebrick"}\NormalTok{, }\StringTok{"steelblue4"}\NormalTok{),}
+     \AttributeTok{xlab =} \StringTok{"Weight (1,000 lbs)"}\NormalTok{, }\AttributeTok{ylab =} \StringTok{"Partial residual for wt"}\NormalTok{,}
+     \AttributeTok{main =} \StringTok{"Component{-}plus{-}residual plot for weight"}\NormalTok{)}
+\FunctionTok{abline}\NormalTok{(}\AttributeTok{a =} \DecValTok{0}\NormalTok{, }\AttributeTok{b =} \FunctionTok{coef}\NormalTok{(car\_full)[}\StringTok{"wt"}\NormalTok{], }\AttributeTok{lty =} \DecValTok{2}\NormalTok{, }\AttributeTok{lwd =} \DecValTok{2}\NormalTok{)}
+\FunctionTok{lines}\NormalTok{(}\FunctionTok{lowess}\NormalTok{(mtcars}\SpecialCharTok{$}\NormalTok{wt, partial\_wt), }\AttributeTok{col =} \StringTok{"darkgreen"}\NormalTok{, }\AttributeTok{lwd =} \DecValTok{2}\NormalTok{)}
+\FunctionTok{legend}\NormalTok{(}\StringTok{"topright"}\NormalTok{, }\FunctionTok{c}\NormalTok{(}\StringTok{"Automatic"}\NormalTok{, }\StringTok{"Manual"}\NormalTok{, }\StringTok{"Linear wt component"}\NormalTok{, }\StringTok{"LOWESS"}\NormalTok{),}
+       \AttributeTok{col =} \FunctionTok{c}\NormalTok{(}\StringTok{"steelblue4"}\NormalTok{, }\StringTok{"firebrick"}\NormalTok{, }\StringTok{"black"}\NormalTok{, }\StringTok{"darkgreen"}\NormalTok{),}
+       \AttributeTok{pch =} \FunctionTok{c}\NormalTok{(}\DecValTok{16}\NormalTok{, }\DecValTok{17}\NormalTok{, }\ConstantTok{NA}\NormalTok{, }\ConstantTok{NA}\NormalTok{), }\AttributeTok{lty =} \FunctionTok{c}\NormalTok{(}\ConstantTok{NA}\NormalTok{, }\ConstantTok{NA}\NormalTok{, }\DecValTok{2}\NormalTok{, }\DecValTok{1}\NormalTok{), }\AttributeTok{bty =} \StringTok{"n"}\NormalTok{, }\AttributeTok{cex =} \FloatTok{0.8}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{center}\includegraphics[width=1\linewidth]{STAT410_Lab7_workingdoc_files/figure-latex/b2-partial-resid-1} \end{center}
+
+\textbf{Answer:} I computed the requested partial residual
+\(e_i+\widehat\beta_{wt}wt_i=e_i-2.515586\,wt_i\). The plot shows a
+strong negative, approximately linear relationship. The green LOWESS
+curve bends slightly at lower weights, but stays reasonably close to the
+dashed straight line. There is \textbf{no pronounced curvature}
+indicating a clear need for a quadratic weight term from this plot
+alone.
+
+Because the model includes \texttt{wt:am}, this particular partial
+residual adds back only the main \texttt{wt} component; it removes the
+fitted interaction along with the other terms. It therefore does not
+represent the complete weight effect for manual cars. The two
+transmission-specific slopes remain those calculated in Exercise A.1,
+and the plot does not establish that a common slope applies to both
+groups.
+
+\newpage
+
+\section{Section C: Optional extra credit ---
+multicollinearity}\label{section-c-optional-extra-credit-multicollinearity}
+
+\subsection{Exercise C.1 Explore the correlation
+structure}\label{exercise-c.1-explore-the-correlation-structure}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{longley\_predictors }\OtherTok{\textless{}{-}} \FunctionTok{subset}\NormalTok{(longley, }\AttributeTok{select =} \SpecialCharTok{{-}}\NormalTok{Employed)}
+\NormalTok{predictor\_cor }\OtherTok{\textless{}{-}} \FunctionTok{cor}\NormalTok{(longley\_predictors)}
+\NormalTok{knitr}\SpecialCharTok{::}\FunctionTok{kable}\NormalTok{(predictor\_cor, }\AttributeTok{digits =} \DecValTok{4}\NormalTok{, }\AttributeTok{booktabs =} \ConstantTok{TRUE}\NormalTok{,}
+             \AttributeTok{caption =} \StringTok{"Correlations among the six longley predictors"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1733}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1733}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.0933}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1467}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1733}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1467}}
+  >{\raggedleft\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.0933}}@{}}
+\caption{Correlations among the six longley predictors}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+GNP.deflator
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+GNP
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Unemployed
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Armed.Forces
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Population
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Year
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+GNP.deflator
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+GNP
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Unemployed
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Armed.Forces
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Population
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedleft
+Year
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+GNP.deflator & 1.0000 & 0.9916 & 0.6206 & 0.4647 & 0.9792 & 0.9911 \\
+GNP & 0.9916 & 1.0000 & 0.6043 & 0.4464 & 0.9911 & 0.9953 \\
+Unemployed & 0.6206 & 0.6043 & 1.0000 & -0.1774 & 0.6866 & 0.6683 \\
+Armed.Forces & 0.4647 & 0.4464 & -0.1774 & 1.0000 & 0.3644 & 0.4172 \\
+Population & 0.9792 & 0.9911 & 0.6866 & 0.3644 & 1.0000 & 0.9940 \\
+Year & 0.9911 & 0.9953 & 0.6683 & 0.4172 & 0.9940 & 1.0000 \\
+\end{longtable}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{high\_cor }\OtherTok{\textless{}{-}} \FunctionTok{which}\NormalTok{(}\FunctionTok{upper.tri}\NormalTok{(predictor\_cor) }\SpecialCharTok{\&} \FunctionTok{abs}\NormalTok{(predictor\_cor) }\SpecialCharTok{\textgreater{}} \FloatTok{0.95}\NormalTok{,}
+                  \AttributeTok{arr.ind =} \ConstantTok{TRUE}\NormalTok{)}
+\NormalTok{high\_cor\_pairs }\OtherTok{\textless{}{-}} \FunctionTok{data.frame}\NormalTok{(}
+  \AttributeTok{Predictor\_1 =} \FunctionTok{rownames}\NormalTok{(predictor\_cor)[high\_cor[, }\DecValTok{1}\NormalTok{]],}
+  \AttributeTok{Predictor\_2 =} \FunctionTok{colnames}\NormalTok{(predictor\_cor)[high\_cor[, }\DecValTok{2}\NormalTok{]],}
+  \AttributeTok{Correlation =}\NormalTok{ predictor\_cor[high\_cor]}
+\NormalTok{)}
+\NormalTok{knitr}\SpecialCharTok{::}\FunctionTok{kable}\NormalTok{(high\_cor\_pairs, }\AttributeTok{digits =} \DecValTok{4}\NormalTok{, }\AttributeTok{booktabs =} \ConstantTok{TRUE}\NormalTok{,}
+             \AttributeTok{caption =} \StringTok{"Predictor pairs with absolute correlation above 0.95"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{longtable}[]{@{}llr@{}}
+\caption{Predictor pairs with absolute correlation above
+0.95}\tabularnewline
+\toprule\noalign{}
+Predictor\_1 & Predictor\_2 & Correlation \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+Predictor\_1 & Predictor\_2 & Correlation \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+GNP.deflator & GNP & 0.9916 \\
+GNP.deflator & Population & 0.9792 \\
+GNP & Population & 0.9911 \\
+GNP.deflator & Year & 0.9911 \\
+GNP & Year & 0.9953 \\
+Population & Year & 0.9940 \\
+\end{longtable}
+
+\textbf{Answer:} All six pairs among \textbf{GNP.deflator, GNP,
+Population, and Year} exceed \(|r|=0.95\): GNP.deflator--GNP (0.9916),
+GNP.deflator--Population (0.9792), GNP.deflator--Year (0.9911),
+GNP--Population (0.9911), GNP--Year (0.9953), and Population--Year
+(0.9939). All are positively correlated. Neither Unemployed nor
+Armed.Forces forms a pair above this cutoff.
+
+This makes sense because economic output, the price level, and
+population generally rose over 1947--1962, so they share a strong trend
+with calendar year. They provide much overlapping information in these
+16 observations. These large pairwise correlations suggest
+multicollinearity; the VIFs below also assess dependence on combinations
+of the other predictors.
+
+\newpage
+
+\subsection{Exercise C.2 Fit the full model and compute
+VIFs}\label{exercise-c.2-fit-the-full-model-and-compute-vifs}
+
+\subsubsection{1. Full model and individual
+coefficients}\label{full-model-and-individual-coefficients}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{longley\_full }\OtherTok{\textless{}{-}} \FunctionTok{lm}\NormalTok{(Employed }\SpecialCharTok{\textasciitilde{}}\NormalTok{ ., }\AttributeTok{data =}\NormalTok{ longley)}
+\FunctionTok{summary}\NormalTok{(longley\_full)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## 
+## Call:
+## lm(formula = Employed ~ ., data = longley)
+## 
+## Residuals:
+##       Min        1Q    Median        3Q       Max 
+## -0.410115 -0.157675 -0.028162  0.101550  0.455394 
+## 
+## Coefficients:
+##                  Estimate   Std. Error  t value   Pr(>|t|)    
+## (Intercept)  -3.48226e+03  8.90420e+02 -3.91080 0.00356040 ** 
+## GNP.deflator  1.50619e-02  8.49149e-02  0.17738 0.86314083    
+## GNP          -3.58192e-02  3.34910e-02 -1.06952 0.31268106    
+## Unemployed   -2.02023e-02  4.88400e-03 -4.13643 0.00253509 ** 
+## Armed.Forces -1.03323e-02  2.14274e-03 -4.82199 0.00094437 ***
+## Population   -5.11041e-02  2.26073e-01 -0.22605 0.82621180    
+## Year          1.82915e+00  4.55479e-01  4.01589 0.00303680 ** 
+## ---
+## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+## 
+## Residual standard error: 0.304854 on 9 degrees of freedom
+## Multiple R-squared:  0.995479,   Adjusted R-squared:  0.992465 
+## F-statistic: 330.285 on 6 and 9 DF,  p-value: 4.98403e-10
+\end{verbatim}
+
+\textbf{Answer:} The full model has \textbf{\(R^2=0.995479\)},
+explaining about \textbf{99.55\%} of the sample variation in Employed.
+However, not all individual coefficients are significant at 0.05.
+Unemployed (\(p=0.002535\)), Armed.Forces (\(p=0.000944\)), and Year
+(\(p=0.003037\)) are significant, whereas GNP.deflator (\(p=0.863141\)),
+GNP (\(p=0.312681\)), and Population (\(p=0.826212\)) are not. The
+intercept is also significant, but is not a predictor effect of economic
+interest.
+
+The signs are not all intuitively expected: \textbf{GNP and Population
+have negative coefficients}, despite the naive expectation that a larger
+economy and population would accompany greater employment. The negative
+unemployment coefficient and positive time trend are more intuitive.
+These are conditional coefficients holding the other economic measures
+fixed, which can be difficult to estimate or interpret when the measures
+move together so strongly. A high overall \(R^2\) does not ensure stable
+individual coefficients or causal effects.
+
+\newpage
+
+\subsubsection{2. Variance inflation
+factors}\label{variance-inflation-factors}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{vif\_full }\OtherTok{\textless{}{-}}\NormalTok{ car}\SpecialCharTok{::}\FunctionTok{vif}\NormalTok{(longley\_full)}
+\NormalTok{knitr}\SpecialCharTok{::}\FunctionTok{kable}\NormalTok{(}\FunctionTok{data.frame}\NormalTok{(}\AttributeTok{Predictor =} \FunctionTok{names}\NormalTok{(vif\_full),}
+                       \AttributeTok{VIF =} \FunctionTok{unname}\NormalTok{(vif\_full)),}
+             \AttributeTok{digits =} \DecValTok{2}\NormalTok{, }\AttributeTok{booktabs =} \ConstantTok{TRUE}\NormalTok{,}
+             \AttributeTok{caption =} \StringTok{"VIFs for the full longley model"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{longtable}[]{@{}lr@{}}
+\caption{VIFs for the full longley model}\tabularnewline
+\toprule\noalign{}
+Predictor & VIF \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+Predictor & VIF \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+GNP.deflator & 135.53 \\
+GNP & 1788.51 \\
+Unemployed & 33.62 \\
+Armed.Forces & 3.59 \\
+Population & 399.15 \\
+Year & 758.98 \\
+\end{longtable}
+
+\textbf{Answer:} \textbf{GNP.deflator (135.53), GNP (1788.51),
+Unemployed (33.62), Population (399.15), and Year (758.98)} all exceed
+the rule-of-thumb cutoff of 10. Only Armed.Forces (3.59) is below 10.
+GNP and Year are especially severe. For predictor \(j\),
+\(\mathrm{VIF}_j=1/(1-R_j^2)\), where \(R_j^2\) comes from regressing
+that predictor on all the others. These huge values imply severely
+inflated coefficient variances relative to an otherwise comparable
+design with uncorrelated predictors.
+
+\subsubsection{3. Why is the GNP coefficient
+surprising?}\label{why-is-the-gnp-coefficient-surprising}
+
+\textbf{Answer:} The fitted GNP coefficient is \textbf{-0.035819}, with
+standard error \textbf{0.033491}, \(t=-1.069516\), and
+\textbf{\(p=0.312681\)}. Its sign is negative and it is not significant
+at 0.05, contrary to a naive positive association between economic
+output and employment.
+
+GNP is almost redundant with the other trending predictors, particularly
+Year. After controlling for them, little independent GNP variation
+remains to identify its coefficient. Its VIF of 1788.51 corresponds to a
+standard-error inflation factor of about \(\sqrt{1788.51}=42.29\).
+Coefficients can therefore be imprecise and sensitive to the included
+variables, even while their combined fitted values produce an excellent
+\(R^2\). The negative estimate is not convincing evidence that higher
+economic output reduces employment.
+
+\newpage
+
+\subsection{Exercise C.3 Does removing a redundant predictor
+help?}\label{exercise-c.3-does-removing-a-redundant-predictor-help}
+
+\subsubsection{1. Drop GNP.deflator and
+Population}\label{drop-gnp.deflator-and-population}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{longley\_reduced1 }\OtherTok{\textless{}{-}} \FunctionTok{lm}\NormalTok{(}
+\NormalTok{  Employed }\SpecialCharTok{\textasciitilde{}}\NormalTok{ GNP }\SpecialCharTok{+}\NormalTok{ Unemployed }\SpecialCharTok{+}\NormalTok{ Armed.Forces }\SpecialCharTok{+}\NormalTok{ Year, }\AttributeTok{data =}\NormalTok{ longley}
+\NormalTok{)}
+\NormalTok{vif\_reduced1 }\OtherTok{\textless{}{-}}\NormalTok{ car}\SpecialCharTok{::}\FunctionTok{vif}\NormalTok{(longley\_reduced1)}
+\FunctionTok{round}\NormalTok{(vif\_reduced1, }\DecValTok{2}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+##          GNP   Unemployed Armed.Forces         Year 
+##       515.12        14.11         3.14       638.13
+\end{verbatim}
+
+\textbf{Answer:} The VIF for GNP drops substantially from
+\textbf{1788.51 to 515.12}, and Unemployed drops from \textbf{33.62 to
+14.11}. Year decreases more modestly, from \textbf{758.98 to 638.13},
+and Armed.Forces decreases from \textbf{3.59 to 3.14}. GNP, Year, and
+Unemployed still exceed 10. \textbf{Year is now the worst offender},
+with a VIF of 638.13; dropping the two redundant predictors has not
+resolved the strong dependence between GNP and Year.
+
+\subsubsection{2. Drop the remaining predictor with the largest
+VIF}\label{drop-the-remaining-predictor-with-the-largest-vif}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{worst\_predictor }\OtherTok{\textless{}{-}} \FunctionTok{names}\NormalTok{(}\FunctionTok{which.max}\NormalTok{(vif\_reduced1))}
+\NormalTok{worst\_predictor}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## [1] "Year"
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{longley\_reduced2 }\OtherTok{\textless{}{-}} \FunctionTok{update}\NormalTok{(longley\_reduced1, . }\SpecialCharTok{\textasciitilde{}}\NormalTok{ . }\SpecialCharTok{{-}}\NormalTok{ Year)}
+\NormalTok{vif\_reduced2 }\OtherTok{\textless{}{-}}\NormalTok{ car}\SpecialCharTok{::}\FunctionTok{vif}\NormalTok{(longley\_reduced2)}
+\FunctionTok{round}\NormalTok{(vif\_reduced2, }\DecValTok{2}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+##          GNP   Unemployed Armed.Forces 
+##         3.14         2.60         2.06
+\end{verbatim}
+
+\textbf{Answer:} Dropping \textbf{Year} leaves GNP, Unemployed, and
+Armed.Forces, with VIFs \textbf{3.14, 2.60, and 2.06}, respectively. All
+are now below 10. This process shows that removing a redundant predictor
+or an initial group is \textbf{not guaranteed to resolve severe
+multicollinearity in one pass}: VIFs must be recomputed, and further
+removal may be needed. Here the first reduction was insufficient, and
+removing Year in the second round brought every remaining VIF below 10.
+
+The cost is losing the separate effects of GNP.deflator, Population, and
+Year, including the ability to adjust for a time trend independently of
+GNP. Fit also declines: \(R^2\) falls from 0.99548 in the full model
+(0.99536 after the first reduction) to \textbf{0.98510}, and the
+residual standard error rises from 0.30485 (0.27940 after the first
+reduction) to \textbf{0.47930}. Removing variables trades some
+explanatory detail and fit for less collinearity; it is not
+automatically the best scientific model, and a low VIF alone does not
+validate the remaining model's assumptions.
+
+\end{document}

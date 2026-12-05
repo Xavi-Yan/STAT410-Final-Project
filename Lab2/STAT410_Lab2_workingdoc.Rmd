@@ -1,0 +1,444 @@
+---
+title: "Lab 2 Working Document"
+author: "[YOUR NAME HERE]"
+output: pdf_document
+date: "9/16/2026"
+fontsize: 10pt
+geometry: margin=0.8in
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE,
+                      error = FALSE,
+                      fig.width = 6.4, fig.height = 3.6,
+                      fig.align = "center", dev = "pdf",
+                      fig.path = "output/lab2/figures/")
+options(width = 78, digits = 6)
+```
+
+```{r data}
+hours <- c(1, 2, 3, 3, 4, 5, 5, 6, 7, 7, 8, 9)
+score <- c(50, 55, 58, 62, 65, 68, 70, 75, 78, 80, 85, 90)
+```
+
+# Section A
+
+### Exercise A.1: Means and centered sums
+
+```{r A.1}
+n <- length(hours)
+x_bar <- mean(hours)
+y_bar <- mean(score)
+Sxx <- sum((hours - x_bar)^2)
+Sxy <- sum((hours - x_bar) * (score - y_bar))
+c(n = n, x_bar = x_bar, y_bar = y_bar, Sxx = Sxx, Sxy = Sxy)
+```
+
+The mean study time is 5 hours and the mean exam score is 69.6667 points.
+The centered sums are $S_{xx}=68$ and $S_{xy}=336$.
+
+### Exercise A.2: OLS estimates by hand
+
+```{r A.2}
+beta1_hat <- Sxy / Sxx
+beta0_hat <- y_bar - beta1_hat * x_bar
+c(intercept = beta0_hat, slope = beta1_hat)
+```
+
+The fitted line is $\widehat{\mathrm{score}}=44.9608+4.9412\,\mathrm{hours}$.
+Each additional hour studied is associated with an estimated 4.9412-point
+increase in mean exam score.
+
+\newpage
+
+### Exercise A.3: Scatterplot and hand-fit line
+
+```{r A.3}
+plot(hours, score, main = "Score vs. hours studied: hand-fit line",
+     xlab = "Hours studied", ylab = "Exam score (points)",
+     pch = 19, col = "gray30")
+abline(a = beta0_hat, b = beta1_hat, col = "blue", lwd = 2)
+```
+
+\newpage
+
+### Exercise A.4: Compare with lm()
+
+```{r A.4}
+model_A <- lm(score ~ hours)
+coef(model_A)
+all.equal(unname(coef(model_A)), c(beta0_hat, beta1_hat))
+plot(hours, score, main = "Hand-fit line and lm() line",
+     xlab = "Hours studied", ylab = "Exam score (points)",
+     pch = 19, col = "gray30")
+abline(beta0_hat, beta1_hat, col = "blue", lwd = 2)
+abline(model_A, col = "red", lty = 2, lwd = 2)
+legend("topleft", c("Hand-fit", "lm()"),
+       col = c("blue", "red"), lty = c(1, 2), lwd = 2, bty = "n")
+```
+
+The coefficients agree to numerical precision, so the two lines overlap.
+
+\newpage
+
+### Exercise A.5: Residuals and orthogonality
+
+```{r A.5}
+fitted_A <- fitted(model_A)
+residuals_A <- resid(model_A)
+data.frame(hours, score, fitted = fitted_A, residual = residuals_A)
+c(sum_residuals = sum(residuals_A),
+  sum_hours_times_residuals = sum(hours * residuals_A))
+c(residuals_match = isTRUE(all.equal(residuals_A, score - fitted_A)),
+  sum_e_zero = abs(sum(residuals_A)) < 1e-10,
+  sum_xe_zero = abs(sum(hours * residuals_A)) < 1e-10)
+```
+
+Both sums are zero up to floating-point rounding, as required by the
+normal equations for least squares with an intercept. Residuals are
+orthogonal to the constant vector and the predictor vector.
+
+\newpage
+
+### Exercise A.6: Residual diagnostic plots
+
+```{r residual-plots, fig.width=6.8, fig.height=3.3}
+old_par <- par(mfrow = c(1, 2), mar = c(4, 4, 3, 1))
+plot(fitted_A, residuals_A, main = "Residuals vs. fitted",
+     xlab = "Fitted score (points)", ylab = "Residual (points)", pch = 19)
+abline(h = 0, lty = 2, col = "gray50")
+plot(hours, residuals_A, main = "Residuals vs. hours",
+     xlab = "Hours studied", ylab = "Residual (points)", pch = 19)
+abline(h = 0, lty = 2, col = "gray50")
+par(old_par)
+```
+
+**Written response:** The residuals lie on both sides of zero without a clear
+curved trend or funnel shape. They are not perfectly patternless: several
+small positive residuals form a slightly rising sequence, while three
+negative residuals occur at 3, 5, and 7 hours. There is no strong systematic
+curvature, but only 12 observations provide limited evidence about model
+assumptions. The two plots have the same arrangement because fitted scores
+are a linear function of hours.
+
+\newpage
+
+### Exercise A.7: Reading the coefficient table
+
+```{r A.7}
+summary_A <- summary(model_A)
+summary_A
+slope_A <- summary_A$coefficients["hours", ]
+slope_A[c("Std. Error", "t value", "Pr(>|t|)")]
+```
+
+**Written response:** In the coefficient table, I read the **hours** row.
+The **Std. Error** column gives `r round(slope_A["Std. Error"], 6)`,
+the **t value** column gives `r round(slope_A["t value"], 4)`, and the
+**Pr(>|t|)** column gives `r format(slope_A["Pr(>|t|)"], scientific=TRUE, digits=4)`.
+This is the two-sided test of a zero population slope with $n-2=10$
+degrees of freedom.
+
+### Exercise A.8: Confidence interval for the slope
+
+The formula is $\hat\beta_1 \pm t_{0.975,n-2}s/\sqrt{S_{xx}}$.
+
+```{r A.8}
+s_A <- summary_A$sigma
+alpha <- 0.05
+t_crit <- qt(1 - alpha / 2, df = n - 2)
+se_slope <- s_A / sqrt(Sxx)
+ci_slope_manual <- beta1_hat + c(-1, 1) * t_crit * se_slope
+ci_slope_R <- confint(model_A, "hours", level = 0.95)
+rbind(manual = ci_slope_manual, confint = as.numeric(ci_slope_R))
+all.equal(ci_slope_manual, as.numeric(ci_slope_R))
+```
+
+Both methods give the 95% confidence interval **(4.6166, 5.2658)** points
+per additional hour studied. Under the regression assumptions, we are 95%
+confident that the population mean score increases by between 4.6166 and
+5.2658 points per additional study hour.
+
+\newpage
+
+### Exercise A.9: ANOVA decomposition, R-squared, and F
+
+```{r A.9}
+SST <- sum((score - y_bar)^2)
+SSR <- sum((fitted_A - y_bar)^2)
+SSE <- sum(residuals_A^2)
+R2_manual <- SSR / SST
+MSR <- SSR / 1
+MSE <- SSE / (n - 2)
+F_manual <- MSR / MSE
+c(SST = SST, SSR = SSR, SSE = SSE, R_squared = R2_manual,
+  MSR = MSR, MSE = MSE, F = F_manual)
+all.equal(SST, SSR + SSE)
+all.equal(R2_manual, 1 - SSE / SST)
+anova_A <- anova(model_A)
+anova_A
+c(SSR_matches = isTRUE(all.equal(SSR, anova_A["hours", "Sum Sq"])),
+  SSE_matches = isTRUE(all.equal(SSE, anova_A["Residuals", "Sum Sq"])),
+  R2_matches = isTRUE(all.equal(R2_manual, summary_A$r.squared)),
+  F_matches = isTRUE(all.equal(F_manual, anova_A["hours", "F value"])))
+```
+
+**Written response:** The decomposition is
+$1674.6667 = 1660.2353 + 14.4314$, up to rounding.
+In `anova(model_A)`, the **hours / Sum Sq** entry is SSR, and
+**Residuals / Sum Sq** is SSE. Their sum is SST, which is not printed as
+a separate total row. The **Mean Sq** entries are MSR and MSE, and the
+**hours / F value** entry is their ratio,
+$F = `r round(F_manual, 4)`$, with 1 and 10 degrees of freedom.
+
+$R^2 = `r round(R2_manual, 6)`$ is not printed in the ANOVA table;
+it appears as **Multiple R-squared** in `summary(model_A)`.
+About `r round(100 * R2_manual, 2)`% of the observed variation in exam
+scores is explained by the fitted linear relationship with hours studied.
+
+\newpage
+
+### Exercise A.10: Confidence and prediction intervals at one point
+
+The worksheet does not specify a numerical target, so I use
+**$x_0=5$ hours** and a **95%** confidence level. For this target,
+
+$$SE_{\mathrm{mean}}=s\sqrt{\frac{1}{n}+\frac{(x_0-\bar{x})^2}{S_{xx}}},
+\qquad
+SE_{\mathrm{pred}}=s\sqrt{1+\frac{1}{n}+\frac{(x_0-\bar{x})^2}{S_{xx}}}.$$
+
+Each interval is $\hat{y}(x_0)\pm t_{0.975,n-2}SE$, using its corresponding
+standard error.
+
+```{r A.10}
+x0 <- 5
+y_hat0 <- beta0_hat + beta1_hat * x0
+se_mean0 <- s_A * sqrt(1 / n + (x0 - x_bar)^2 / Sxx)
+se_pred0 <- s_A * sqrt(1 + 1 / n + (x0 - x_bar)^2 / Sxx)
+ci_manual <- y_hat0 + c(-1, 1) * t_crit * se_mean0
+pi_manual <- y_hat0 + c(-1, 1) * t_crit * se_pred0
+ci_R <- predict(model_A, data.frame(hours = x0),
+                interval = "confidence", level = 0.95)
+pi_R <- predict(model_A, data.frame(hours = x0),
+                interval = "prediction", level = 0.95)
+intervals_A <- rbind(
+  CI_manual = c(fit = y_hat0, lwr = ci_manual[1], upr = ci_manual[2]),
+  CI_predict = ci_R[1, ],
+  PI_manual = c(fit = y_hat0, lwr = pi_manual[1], upr = pi_manual[2]),
+  PI_predict = pi_R[1, ])
+intervals_A
+c(CI_matches = isTRUE(all.equal(ci_manual, unname(ci_R[1, 2:3]))),
+  PI_matches = isTRUE(all.equal(pi_manual, unname(pi_R[1, 2:3]))))
+```
+
+The predicted score is **69.6667 points**. The 95% confidence interval for
+the population mean score among students studying 5 hours is
+**(68.8940, 70.4394)** points. The 95% prediction interval for one new
+student studying 5 hours is **(66.8807, 72.4526)** points. The manual
+calculations agree with `predict()`.
+
+\newpage
+
+### Exercise A.11: Visualize confidence and prediction bands
+
+```{r A.11, fig.height=4.2}
+x_grid <- seq(min(hours), max(hours), length.out = 100)
+new_A <- data.frame(hours = x_grid)
+ci_band <- predict(model_A, new_A, interval = "confidence", level = 0.95)
+pi_band <- predict(model_A, new_A, interval = "prediction", level = 0.95)
+plot(hours, score, main = "Confidence and prediction bands",
+     xlab = "Hours studied", ylab = "Exam score (points)", pch = 19,
+     ylim = range(c(score, pi_band)))
+matlines(x_grid, ci_band, col = "blue", lty = c(1, 2, 2), lwd = 1.5)
+matlines(x_grid, pi_band[, c("lwr", "upr")],
+         col = "red", lty = 2, lwd = 1.5)
+legend("topleft", c("Fitted line", "95% CI (mean)", "95% PI (new student)"),
+       col = c("blue", "blue", "red"), lty = c(1, 2, 2),
+       lwd = 1.5, bty = "n")
+```
+
+**Written response:** The prediction band is wider everywhere. Both
+intervals account for uncertainty in the estimated mean line, but a
+prediction interval also includes the individual variation of a new
+student's score around that line. This is the extra $1$ inside the square
+root of $SE_{\mathrm{pred}}$. Both bands are narrowest at the mean study
+time, 5 hours, and widen toward the ends of the observed range, as expected
+from the Week 3 formulas.
+
+\newpage
+
+# Section B
+
+```{r load-data}
+data(trees)
+```
+
+### Exercise B.1: Explore the data
+
+```{r B.1}
+str(trees)
+summary(trees)
+plot(Volume ~ Girth, data = trees,
+     main = "Cherry tree volume vs. girth",
+     xlab = "Girth (inches)", ylab = "Volume (cubic feet)", pch = 19)
+```
+
+**Written response:** There are 31 trees. Volume and Girth have a strong
+positive association: trees with larger girth generally have greater
+volume. The relationship is roughly linear over the observed range,
+although there is some upward curvature, especially at larger girths.
+A straight line is a useful approximation, but may not capture the entire
+shape. Despite its name, `Girth` records trunk diameter in inches, as
+specified in the dataset description.
+
+\newpage
+
+### Exercise B.2: Fit the model and interpret coefficients
+
+```{r B.2}
+model_B <- lm(Volume ~ Girth, data = trees)
+coef(model_B)
+range(trees$Girth)
+```
+
+**Written response:** The fitted equation is
+$\widehat{\mathrm{Volume}}=-36.9435+5.0659\,\mathrm{Girth}$.
+The intercept is **-36.9435 cubic feet**, and the slope is
+**5.0659 cubic feet per inch**. Each additional inch of girth is associated
+with an estimated 5.0659-cubic-foot increase in mean timber volume.
+This describes an association rather than establishing causation.
+
+The intercept represents the predicted mean volume at zero girth. It is
+not scientifically meaningful here: zero is outside the observed range
+of 8.3 to 20.6 inches, and a negative timber volume is physically
+impossible. The intercept positions the line within the observed range.
+
+### Exercise B.3: Is Girth a significant predictor?
+
+The hypotheses are $H_0:\beta_1=0$ (no linear association between Girth
+and mean Volume) versus $H_1:\beta_1\ne0$ (a linear association).
+I use a significance level of $\alpha=0.05$.
+
+```{r B.3}
+summary_B <- summary(model_B)
+summary_B
+slope_B <- summary_B$coefficients["Girth", ]
+slope_B[c("t value", "Pr(>|t|)")]
+```
+
+**Written response:** The slope test gives
+$t = `r round(slope_B["t value"], 4)`$ with 29 degrees of freedom and
+$p = `r format(slope_B["Pr(>|t|)"], scientific=TRUE, digits=4)`$.
+Because $p<0.05$, I reject $H_0$. Under the simple linear regression
+assumptions, there is strong evidence of a positive linear association
+between girth and mean timber volume in the population represented
+by these black cherry trees.
+
+\newpage
+
+### Exercise B.4: Confidence interval for the slope
+
+```{r B.4}
+ci_slope_B <- confint(model_B, "Girth", level = 0.95)
+ci_slope_B
+```
+
+**Written response:** The 95% confidence interval is
+**(4.5599, 5.5718) cubic feet per additional inch of girth**.
+Under the regression assumptions, we are 95% confident that the
+population mean timber volume increases by between 4.5599 and 5.5718
+cubic feet for each additional inch of girth. This interval concerns the
+population slope, not the volume of an individual tree.
+
+### Exercise B.5: R-squared and the ANOVA/F table
+
+```{r B.5}
+anova_B <- anova(model_B)
+anova_B
+R2_B <- summary_B$r.squared
+F_B <- anova_B["Girth", "F value"]
+t_B <- unname(slope_B["t value"])
+c(R_squared = R2_B, F = F_B, t_squared = t_B^2)
+all.equal(F_B, t_B^2)
+```
+
+**Written response:** The ANOVA F test compares the model containing
+Girth with an intercept-only model. It tests the same null hypothesis
+$H_0:\beta_1=0$ as the slope t test. The statistic is
+$F = `r round(F_B, 4)`$, with **1 numerator degree of freedom** and
+**29 denominator degrees of freedom**; its p-value is
+`r format(anova_B["Girth", "Pr(>F)"], scientific=TRUE, digits=4)`.
+Thus, I reject the null hypothesis at the 5% level: adding Girth
+significantly improves the linear model relative to an intercept alone.
+
+$R^2 = `r round(R2_B, 6)`$, so about
+**`r round(100 * R2_B, 2)`%** of the observed variation in timber volume
+is explained by the fitted linear relationship with girth. With one
+predictor and an intercept, the overall F test and the two-sided slope
+t test are equivalent; the calculation confirms $F=t^2$ to numerical
+precision.
+
+\newpage
+
+### Exercise B.6: Mean response vs. prediction interval
+
+```{r B.6}
+new_tree <- data.frame(Girth = 14)
+ci_14 <- predict(model_B, new_tree,
+                 interval = "confidence", level = 0.95)
+pi_14 <- predict(model_B, new_tree,
+                 interval = "prediction", level = 0.95)
+rbind(mean_volume_CI = ci_14[1, ], new_tree_PI = pi_14[1, ])
+c(CI_width = ci_14[1, "upr"] - ci_14[1, "lwr"],
+  PI_width = pi_14[1, "upr"] - pi_14[1, "lwr"])
+```
+
+**Written response:** At Girth = 14 inches, the predicted volume is
+**33.9785 cubic feet**.
+
+- The **95% confidence interval for mean volume** is
+  **(32.3710, 35.5861) cubic feet**. We are 95% confident that the
+  population mean volume of trees with 14-inch girth lies in this interval,
+  under the model assumptions.
+- The **95% prediction interval for one new tree's volume** is
+  **(25.1349, 42.8222) cubic feet**. This is a prediction interval for
+  an individual new tree with 14-inch girth.
+
+The prediction interval is wider because it includes both uncertainty
+in the estimated mean volume and tree-to-tree variation around that
+mean. The confidence interval includes only uncertainty in the mean.
+
+\newpage
+
+### Exercise B.7: Visualize the fit and both bands
+
+```{r B.7, fig.height=4.1}
+girth_grid <- data.frame(
+  Girth = seq(min(trees$Girth), max(trees$Girth), length.out = 100))
+ci_band_B <- predict(model_B, girth_grid,
+                     interval = "confidence", level = 0.95)
+pi_band_B <- predict(model_B, girth_grid,
+                     interval = "prediction", level = 0.95)
+plot(Volume ~ Girth, data = trees,
+     main = "Cherry tree volume vs. girth, with interval bands",
+     xlab = "Girth (inches)", ylab = "Volume (cubic feet)", pch = 19,
+     ylim = range(c(trees$Volume, pi_band_B)))
+matlines(girth_grid$Girth, ci_band_B,
+         col = "blue", lty = c(1, 2, 2), lwd = 1.5)
+matlines(girth_grid$Girth, pi_band_B[, c("lwr", "upr")],
+         col = "red", lty = 2, lwd = 1.5)
+# Extra credit: predicted volume and its 95% PI at Girth = 14.
+segments(14, pi_14[1, "lwr"], 14, pi_14[1, "upr"],
+         col = "darkgreen", lwd = 2)
+points(14, pi_14[1, "fit"], col = "darkgreen", pch = 19, cex = 1.2)
+legend("topleft",
+       c("Fitted line", "95% CI (mean)", "95% PI (new tree)",
+         "Prediction and PI at 14 in"),
+       col = c("blue", "blue", "red", "darkgreen"),
+       lty = c(1, 2, 2, 1), pch = c(NA, NA, NA, 19),
+       lwd = c(1.5, 1.5, 1.5, 2), bty = "n", cex = 0.8)
+```
+
+The red prediction limits lie outside the blue confidence limits.
+The dark-green point and segment show the prediction and prediction
+interval from B.6, completing the extra-credit component.

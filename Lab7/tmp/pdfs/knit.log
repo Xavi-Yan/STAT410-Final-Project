@@ -1,0 +1,31 @@
+
+
+processing file: STAT410_Lab7_workingdoc.Rmd
+1/23                   
+2/23 [setup]           
+3/23                   
+4/23 [a1-fit]          
+5/23                   
+6/23 [a1-slopes]       
+7/23                   
+8/23 [a2-partial-f]    
+9/23                   
+10/23 [b1-plots]        
+11/23                   
+12/23 [b2-partial-resid]
+13/23                   
+14/23 [c1-corr]         
+15/23                   
+16/23 [c2-fit]          
+17/23                   
+18/23 [c2-vif]          
+19/23                   
+20/23 [c3-reduced-1]    
+21/23                   
+22/23 [c3-reduced-2]    
+23/23                   
+output file: STAT410_Lab7_workingdoc.knit.md
+
+/usr/local/bin/pandoc +RTS -K512m -RTS STAT410_Lab7_workingdoc.knit.md --to latex --from markdown+autolink_bare_uris+tex_math_single_backslash --output STAT410_Lab7_workingdoc.tex --lua-filter /private/tmp/stat410-lab7-r-library/rmarkdown/rmarkdown/lua/pagebreak.lua --lua-filter /private/tmp/stat410-lab7-r-library/rmarkdown/rmarkdown/lua/latex-div.lua --embed-resources --standalone --syntax-highlighting tango --pdf-engine pdflatex --variable graphics --lua-filter /private/tmp/stat410-lab7-r-library/rmarkdown/rmarkdown/lua/extract-data-uri.lua --include-in-header /var/folders/z3/zp5ky7192rx_tnlxjlwb_zmc0000gn/T//Rtmp6nfFIx/rmarkdown-str6d2e140b7552.html 
+
+Output created: STAT410_Lab7_workingdoc.pdf

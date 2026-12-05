@@ -1,0 +1,320 @@
+---
+title: "Lab 7 Working Document"
+author: "Xavier Yan"
+date: "November 29, 2026"
+output:
+  pdf_document:
+    latex_engine: pdflatex
+fontsize: 10pt
+geometry: margin=0.8in
+header-includes:
+  - \usepackage{float}
+  - \floatplacement{figure}{H}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE, error = FALSE, message = FALSE,
+  fig.width = 6.5, fig.height = 4, fig.align = "center",
+  out.width = "100%"
+)
+options(width = 78, digits = 9)
+# One-time package installation, if needed:
+# install.packages(c("rmarkdown", "knitr", "car"))
+library(car)
+data("mtcars")
+data("longley")
+```
+
+# Section A: Multiple regression inference with a real data set
+
+## Exercise A.1 Fitting and interpreting the model
+
+### 1. Fit the full model
+
+```{r a1-fit}
+car_full <- lm(mpg ~ wt + hp + am + wt:am, data = mtcars)
+summary(car_full)
+round(coef(car_full)[c("wt", "hp", "am", "wt:am")], 6)
+```
+
+**Answer:** The fitted coefficients on `wt`, `hp`, `am`, and `wt:am` are
+**-2.515586, -0.026949, 11.554813, and -3.577910**, respectively. Thus,
+
+\[
+\widehat{mpg}=30.947333-2.515586\,wt-0.026949\,hp
+             +11.554813\,am-3.577910(wt\times am).
+\]
+
+Holding weight and transmission fixed, one additional horsepower is associated
+with a decrease of about 0.02695 predicted mpg. The weight coefficient is the
+weight slope for automatic cars. The interaction makes the weight slope 3.57791
+mpg per 1,000 lbs more negative for manual cars. The manual-minus-automatic
+predicted mpg difference at weight $wt$ is $11.554813-3.577910\,wt$;
+the coefficient on `am` alone is the difference at $wt=0$, outside the observed
+weight range, so it is not a constant transmission advantage.
+
+### 2. Compute the transmission-specific weight slopes
+
+```{r a1-slopes}
+weight_slopes <- c(
+  Automatic = unname(coef(car_full)["wt"]),
+  Manual = unname(coef(car_full)["wt"] + coef(car_full)["wt:am"])
+)
+round(weight_slopes, 6)
+```
+
+**Answer:** Holding horsepower fixed, the predicted weight slopes are
+**-2.515586 mpg per 1,000 lbs for automatic cars** and
+**-6.093495 mpg per 1,000 lbs for manual cars**. An extra 1,000 lbs therefore
+costs more predicted mpg for **manual cars**, by about 3.57791 mpg. These are
+adjusted associations from this fitted model, not causal effects of adding weight.
+
+## Exercise A.2 Partial F-test: does transmission type matter?
+
+```{r a2-partial-f}
+car_reduced <- lm(mpg ~ wt + hp, data = mtcars)
+transmission_test <- anova(car_reduced, car_full)
+transmission_test
+
+```
+
+**Answer:** The hypotheses are
+
+\[
+H_0:\beta_{am}=\beta_{wt:am}=0,
+\qquad
+H_A:\text{at least one of these coefficients is nonzero}.
+\]
+
+The reduced and full residual sums of squares are 195.047755 and 146.845035.
+The full model estimates five parameters from 32 observations, leaving
+$32-5=27$ residual degrees of freedom. The partial F statistic is
+
+\[
+F=\frac{(195.047755-146.845035)/2}{146.845035/27}
+ =4.43145,
+\qquad F\sim F_{2,27}\text{ under }H_0.
+\]
+
+The **p-value is 0.021662**. Since this is below 0.05, I reject $H_0$.
+Transmission type and its interaction with weight **jointly add statistically
+significant explanatory power** beyond weight and horsepower alone, under the
+usual linear-model assumptions. This is a joint test of two added coefficients,
+not just a test of the `am` coefficient. The diagnostics below assess those
+model assumptions.
+
+\newpage
+
+# Section B: Diagnosing the fitted model
+
+## Exercise B.1 Residual plot and normal QQ plot
+
+```{r b1-plots, fig.width=7, fig.height=3.2}
+fitted_mpg <- fitted(car_full)
+ordinary_residuals <- resid(car_full)
+standardized_residuals <- rstandard(car_full)
+
+par(mfrow = c(1, 2), mar = c(4.2, 4.2, 2.5, 1))
+plot(fitted_mpg, ordinary_residuals, pch = 19, col = "steelblue4",
+     xlab = "Fitted mpg", ylab = "Residual (mpg)",
+     main = "Residuals versus fitted")
+abline(h = 0, lty = 2, col = "gray40")
+lines(lowess(fitted_mpg, ordinary_residuals), col = "firebrick", lwd = 2)
+qqnorm(standardized_residuals, pch = 19, col = "steelblue4",
+       main = "Normal QQ plot", ylab = "Standardized residual")
+qqline(standardized_residuals, col = "firebrick", lwd = 2)
+large <- which(abs(standardized_residuals) > 2)
+round(cbind(Residual = ordinary_residuals[large],
+            Standardized = standardized_residuals[large]), 3)
+```
+
+**Answer:** The residuals are scattered around zero. The red LOWESS curve dips
+slightly in the middle, suggesting at most mild curvature rather than a strong
+systematic pattern. There is **no clear fan or funnel shape**; the vertical spread
+does not increase steadily with fitted mpg. Fiat 128 and Toyota Corolla stand out
+with positive residuals of about **5.082 and 4.331 mpg**, and standardized
+residuals of **2.312 and 2.014**, respectively. Neither exceeds 3 in absolute
+standardized residual, but they warrant attention.
+
+The QQ plot departs noticeably from its reference line: the upper residuals
+lie above the line and the middle residuals flatten below it. This suggests
+right-skewness and a relatively long positive tail. Thus, the errors do **not
+look convincingly normal**, especially in the upper tail; normality-based
+inference should be interpreted with some caution for this small sample.
+
+\newpage
+
+## Exercise B.2 Partial residual plot for wt
+
+```{r b2-partial-resid}
+partial_wt <- resid(car_full) + coef(car_full)["wt"] * mtcars$wt
+plot(mtcars$wt, partial_wt, pch = ifelse(mtcars$am == 1, 17, 16),
+     col = ifelse(mtcars$am == 1, "firebrick", "steelblue4"),
+     xlab = "Weight (1,000 lbs)", ylab = "Partial residual for wt",
+     main = "Component-plus-residual plot for weight")
+abline(a = 0, b = coef(car_full)["wt"], lty = 2, lwd = 2)
+lines(lowess(mtcars$wt, partial_wt), col = "darkgreen", lwd = 2)
+legend("topright", c("Automatic", "Manual", "Linear wt component", "LOWESS"),
+       col = c("steelblue4", "firebrick", "black", "darkgreen"),
+       pch = c(16, 17, NA, NA), lty = c(NA, NA, 2, 1), bty = "n", cex = 0.8)
+```
+
+**Answer:** I computed the requested partial residual
+$e_i+\widehat\beta_{wt}wt_i=e_i-2.515586\,wt_i$. The plot shows a strong
+negative, approximately linear relationship. The green LOWESS curve bends
+slightly at lower weights, but stays reasonably close to the dashed straight
+line. There is **no pronounced curvature** indicating a clear need for a
+quadratic weight term from this plot alone.
+
+Because the model includes `wt:am`, this particular partial residual adds back
+only the main `wt` component; it removes the fitted interaction along with the
+other terms. It therefore does not represent the complete weight effect for
+manual cars. The two transmission-specific slopes remain those calculated in
+Exercise A.1, and the plot does not establish that a common slope applies to both
+groups.
+
+\newpage
+
+# Section C: Optional extra credit --- multicollinearity
+
+## Exercise C.1 Explore the correlation structure
+
+```{r c1-corr}
+longley_predictors <- subset(longley, select = -Employed)
+predictor_cor <- cor(longley_predictors)
+knitr::kable(predictor_cor, digits = 4, booktabs = TRUE,
+             caption = "Correlations among the six longley predictors")
+
+high_cor <- which(upper.tri(predictor_cor) & abs(predictor_cor) > 0.95,
+                  arr.ind = TRUE)
+high_cor_pairs <- data.frame(
+  Predictor_1 = rownames(predictor_cor)[high_cor[, 1]],
+  Predictor_2 = colnames(predictor_cor)[high_cor[, 2]],
+  Correlation = predictor_cor[high_cor]
+)
+knitr::kable(high_cor_pairs, digits = 4, booktabs = TRUE,
+             caption = "Predictor pairs with absolute correlation above 0.95")
+```
+
+**Answer:** All six pairs among **GNP.deflator, GNP, Population, and Year**
+exceed $|r|=0.95$: GNP.deflator--GNP (0.9916),
+GNP.deflator--Population (0.9792), GNP.deflator--Year (0.9911),
+GNP--Population (0.9911), GNP--Year (0.9953), and Population--Year (0.9939).
+All are positively correlated. Neither Unemployed nor Armed.Forces forms a pair
+above this cutoff.
+
+This makes sense because economic output, the price level, and population
+generally rose over 1947--1962, so they share a strong trend with calendar year.
+They provide much overlapping information in these 16 observations. These large
+pairwise correlations suggest multicollinearity; the VIFs below also assess
+dependence on combinations of the other predictors.
+
+\newpage
+
+## Exercise C.2 Fit the full model and compute VIFs
+
+### 1. Full model and individual coefficients
+
+```{r c2-fit}
+longley_full <- lm(Employed ~ ., data = longley)
+summary(longley_full)
+```
+
+**Answer:** The full model has **$R^2=0.995479$**, explaining about **99.55%**
+of the sample variation in Employed. However, not all individual coefficients
+are significant at 0.05. Unemployed ($p=0.002535$), Armed.Forces
+($p=0.000944$), and Year ($p=0.003037$) are significant, whereas
+GNP.deflator ($p=0.863141$), GNP ($p=0.312681$), and Population
+($p=0.826212$) are not. The intercept is also significant, but is not a predictor
+effect of economic interest.
+
+The signs are not all intuitively expected: **GNP and Population have negative
+coefficients**, despite the naive expectation that a larger economy and
+population would accompany greater employment. The negative unemployment
+coefficient and positive time trend are more intuitive. These are conditional
+coefficients holding the other economic measures fixed, which can be difficult
+to estimate or interpret when the measures move together so strongly. A high
+overall $R^2$ does not ensure stable individual coefficients or causal effects.
+
+\newpage
+
+### 2. Variance inflation factors
+
+```{r c2-vif}
+vif_full <- car::vif(longley_full)
+knitr::kable(data.frame(Predictor = names(vif_full),
+                       VIF = unname(vif_full)),
+             digits = 2, booktabs = TRUE,
+             caption = "VIFs for the full longley model")
+```
+
+**Answer:** **GNP.deflator (135.53), GNP (1788.51), Unemployed (33.62),
+Population (399.15), and Year (758.98)** all exceed the rule-of-thumb cutoff
+of 10. Only Armed.Forces (3.59) is below 10. GNP and Year are especially severe.
+For predictor $j$, $\mathrm{VIF}_j=1/(1-R_j^2)$, where $R_j^2$ comes from
+regressing that predictor on all the others. These huge values imply severely
+inflated coefficient variances relative to an otherwise comparable design with
+uncorrelated predictors.
+
+### 3. Why is the GNP coefficient surprising?
+
+**Answer:** The fitted GNP coefficient is **-0.035819**, with standard error
+**0.033491**, $t=-1.069516$, and **$p=0.312681$**. Its sign is negative and it
+is not significant at 0.05, contrary to a naive positive association between
+economic output and employment.
+
+GNP is almost redundant with the other trending predictors, particularly Year.
+After controlling for them, little independent GNP variation remains to identify
+its coefficient. Its VIF of 1788.51 corresponds to a standard-error inflation
+factor of about $\sqrt{1788.51}=42.29$. Coefficients can therefore be imprecise
+and sensitive to the included variables, even while their combined fitted values
+produce an excellent $R^2$. The negative estimate is not convincing evidence
+that higher economic output reduces employment.
+
+\newpage
+
+## Exercise C.3 Does removing a redundant predictor help?
+
+### 1. Drop GNP.deflator and Population
+
+```{r c3-reduced-1}
+longley_reduced1 <- lm(
+  Employed ~ GNP + Unemployed + Armed.Forces + Year, data = longley
+)
+vif_reduced1 <- car::vif(longley_reduced1)
+round(vif_reduced1, 2)
+```
+
+**Answer:** The VIF for GNP drops substantially from **1788.51 to 515.12**,
+and Unemployed drops from **33.62 to 14.11**. Year decreases more modestly,
+from **758.98 to 638.13**, and Armed.Forces decreases from **3.59 to 3.14**.
+GNP, Year, and Unemployed still exceed 10. **Year is now the worst offender**,
+with a VIF of 638.13; dropping the two redundant predictors has not resolved the
+strong dependence between GNP and Year.
+
+### 2. Drop the remaining predictor with the largest VIF
+
+```{r c3-reduced-2}
+worst_predictor <- names(which.max(vif_reduced1))
+worst_predictor
+longley_reduced2 <- update(longley_reduced1, . ~ . - Year)
+vif_reduced2 <- car::vif(longley_reduced2)
+round(vif_reduced2, 2)
+```
+
+**Answer:** Dropping **Year** leaves GNP, Unemployed, and Armed.Forces, with
+VIFs **3.14, 2.60, and 2.06**, respectively. All are now below 10. This process
+shows that removing a redundant predictor or an initial group is **not guaranteed
+to resolve severe multicollinearity in one pass**: VIFs must be recomputed, and
+further removal may be needed. Here the first reduction was insufficient, and
+removing Year in the second round brought every remaining VIF below 10.
+
+The cost is losing the separate effects of GNP.deflator, Population, and Year,
+including the ability to adjust for a time trend independently of GNP. Fit also
+declines: $R^2$ falls from 0.99548 in the full model (0.99536 after the first
+reduction) to **0.98510**, and the residual standard error rises from 0.30485
+(0.27940 after the first reduction) to **0.47930**. Removing variables trades
+some explanatory detail and fit for less collinearity; it is not automatically
+the best scientific model, and a low VIF alone does not validate the remaining
+model's assumptions.

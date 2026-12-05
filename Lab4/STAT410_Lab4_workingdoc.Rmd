@@ -1,0 +1,328 @@
+---
+title: "STAT 410 Lab 4: Vehicle Weight and Fuel Economy"
+author: "Xavier Yan"
+date: "October 14, 2026"
+output:
+  html_document:
+    toc: true
+    number_sections: false
+    self_contained: true
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE, error = FALSE,
+                      fig.width = 7, fig.height = 5, fig.align = "center",
+                      dpi = 150, cache = FALSE, fig.cap = "")
+library(MASS)
+options(width = 85)
+fmt <- function(x, digits = 2) formatC(x, format = "f", digits = digits)
+```
+
+This report uses the built-in `mtcars` data. All analyses use the same 32 cars;
+the bootstrap is reproducible with the seed given below.
+
+# 1. Your question
+
+```{r data}
+data("mtcars", package = "datasets")
+dat <- mtcars
+dat$car <- rownames(dat)
+stopifnot(nrow(dat) == 32L, !anyNA(dat[c("mpg", "wt")]),
+          all(dat$mpg > 0), all(dat$wt > 0))
+```
+
+**Dataset, variables, and question:**
+
+I chose `mtcars`, with response `mpg` (miles per US gallon) and predictor `wt`
+(weight in thousands of pounds), to ask: **How is fuel economy associated with
+vehicle weight?** The data describe 32 automobiles from the 1973-74 model years
+and were extracted from the 1974 *Motor Trend* magazine, as documented in
+R's `?mtcars` help page.
+
+# 2. Explore the data
+
+```{r explore}
+str(dat[c("mpg", "wt")])
+head(dat[c("car", "mpg", "wt")])
+nrow(dat)
+descriptives <- t(vapply(dat[c("mpg", "wt")], function(z) {
+  c(N = length(z), Mean = mean(z), SD = sd(z), Min = min(z),
+    Q1 = unname(quantile(z, 0.25)), Median = median(z),
+    Q3 = unname(quantile(z, 0.75)), Max = max(z))
+}, numeric(8)))
+knitr::kable(descriptives, digits = 3,
+             caption = "Descriptive statistics (wt is in 1,000 lb).")
+r <- cor(dat$wt, dat$mpg)
+r
+plot(mpg ~ wt, data = dat, pch = 19, col = "#22577A",
+     xlab = "Weight (1,000 lb)", ylab = "Fuel economy (mpg)",
+     main = "Fuel economy versus vehicle weight")
+text(dat$wt[c(17, 20)], dat$mpg[c(17, 20)],
+     labels = c("Chrysler Imperial", "Toyota Corolla"),
+     pos = c(2, 4), cex = 0.75)
+```
+
+**Answer:**
+
+The relationship is strong and negative ($r = `r fmt(r, 3)`$): heavier cars tend
+to have lower fuel economy, with weights from `r fmt(min(dat$wt), 3)` to
+`r fmt(max(dat$wt), 3)` thousand pounds and fuel economy from
+`r fmt(min(dat$mpg), 1)` to `r fmt(max(dat$mpg), 1)` mpg.
+The scatterplot bends slightly, with the decline flattening among heavier cars;
+the Toyota Corolla has unusually high mpg, while the Chrysler Imperial is heavy
+but has higher mpg than some similarly heavy cars.
+A straight line is a useful first approximation, but its adequacy needs residual checks.
+
+# 3. Fit the model
+
+```{r fit}
+fit <- lm(mpg ~ wt, data = dat, y = TRUE)
+fit_summary <- summary(fit)
+coef_ci <- confint(fit, level = 0.95)
+fit_summary
+coef_ci
+plot(mpg ~ wt, data = dat, pch = 19, col = "#22577A",
+     xlab = "Weight (1,000 lb)", ylab = "Fuel economy (mpg)",
+     main = "Original simple linear regression")
+abline(fit, col = "#BD4F13", lwd = 2)
+```
+
+**Answer:**
+
+The fitted equation is
+
+$$
+\widehat{\mathrm{mpg}} = `r fmt(coef(fit)[1], 3)`
+`r fmt(coef(fit)[2], 3)`\,\mathrm{wt}.
+$$
+
+An additional 1,000 lb is associated with `r fmt(abs(coef(fit)[2]))` fewer mpg
+on average; the intercept, `r fmt(coef(fit)[1])` mpg, predicts a zero-weight car
+and has no practical meaning because zero is outside the data range.
+For the two-sided test $H_0:\beta_1=0$ versus $H_A:\beta_1\ne0$,
+$t=`r fmt(coef(fit_summary)["wt", "t value"], 3)`$ with 30 degrees of freedom
+and $p=`r format(coef(fit_summary)["wt", "Pr(>|t|)"], scientific = TRUE, digits = 3)`$,
+so we reject the null at the 5% level.
+Under the model assumptions, the 95% confidence interval
+[`r fmt(coef_ci["wt", 1])`, `r fmt(coef_ci["wt", 2])`] mpg per 1,000 lb
+estimates the population slope, indicating a mean decrease of about
+`r fmt(abs(coef_ci["wt", 2]))` to `r fmt(abs(coef_ci["wt", 1]))` mpg per 1,000 lb.
+
+# 4. Confidence and prediction intervals
+
+```{r intervals}
+x0 <- data.frame(wt = 3)  # 3,000 lb, inside the observed weight range
+mean_ci <- predict(fit, newdata = x0, interval = "confidence", level = 0.95)
+new_pi <- predict(fit, newdata = x0, interval = "prediction", level = 0.95)
+interval_table <- rbind(mean_ci, new_pi)
+rownames(interval_table) <- c("Mean response: 95% CI", "New car: 95% PI")
+knitr::kable(interval_table, digits = 3,
+             caption = "Original-model intervals at 3,000 lb, in mpg.")
+```
+
+**Answer:**
+
+At 3,000 lb, the fitted mean is `r fmt(mean_ci[1, "fit"])` mpg, and the 95%
+confidence interval [`r fmt(mean_ci[1, "lwr"])`, `r fmt(mean_ci[1, "upr"])`]
+mpg estimates the mean fuel economy of cars of that weight in the population
+represented by the model.
+The 95% prediction interval [`r fmt(new_pi[1, "lwr"])`,
+`r fmt(new_pi[1, "upr"])`] mpg is for one new comparable 3,000-lb car and is wider
+because it includes both uncertainty in the mean and individual-car variation.
+These are the requested original-model intervals; the curvature diagnosed below
+makes their nominal coverage approximate.
+
+# 5. R² and ANOVA
+
+```{r anova}
+anova_fit <- anova(fit)
+anova_fit
+SST <- sum((dat$mpg - mean(dat$mpg))^2)
+SSR <- sum((fitted(fit) - mean(dat$mpg))^2)
+SSE <- sum(resid(fit)^2)
+t_slope <- coef(fit_summary)["wt", "t value"]
+F_model <- unname(fit_summary$fstatistic["value"])
+checks <- data.frame(SST = SST, SSR = SSR, SSE = SSE,
+                     SSR_plus_SSE = SSR + SSE,
+                     F = F_model, t_squared = t_slope^2,
+                     R_squared = fit_summary$r.squared)
+knitr::kable(checks, digits = 5)
+stopifnot(isTRUE(all.equal(SST, SSR + SSE)),
+          isTRUE(all.equal(F_model, unname(t_slope^2))))
+```
+
+**Answer:**
+
+The original model's $R^2=`r fmt(fit_summary$r.squared, 4)`$ means that
+`r fmt(100 * fit_summary$r.squared, 1)`% of the observed variation in mpg around
+its sample mean is accounted for by the fitted linear relationship with weight.
+The sums of squares satisfy
+$\mathrm{SST}=`r fmt(SST, 3)`=`r fmt(SSR, 3)`+`r fmt(SSE, 3)`=\mathrm{SSR}+\mathrm{SSE}$.
+The ANOVA statistic $F_{1,30}=`r fmt(F_model, 3)`$
+equals $t_{30}^2=(`r fmt(t_slope, 3)`)^2$ up to rounding, as expected for
+one predictor with an intercept, and tests the same zero-slope hypothesis.
+
+# 6. Residual diagnostics
+
+```{r diagnostics, fig.width=9, fig.height=8}
+par(mfrow = c(2, 2), mar = c(4, 4, 2, 1))
+plot(fit, labels.id = seq_len(nrow(dat)))
+par(mfrow = c(1, 1))
+```
+
+```{r influence}
+cook <- cooks.distance(fit)
+i <- which.max(cook)
+knitr::kable(data.frame(Row = i, dat[i, c("car", "mpg", "wt", "hp", "cyl")],
+                        Cooks_D = unname(cook[i])), digits = 3, row.names = FALSE,
+             caption = "The observation with the largest Cook's distance.")
+fit_without <- lm(mpg ~ wt, data = dat[-i, ])
+sensitivity <- rbind(
+  "All cars" = c(Slope = coef(fit)["wt"], coef_ci["wt", ],
+                 p = coef(summary(fit))["wt", "Pr(>|t|)"],
+                 R2 = summary(fit)$r.squared),
+  "Without Chrysler Imperial" = c(Slope = coef(fit_without)["wt"],
+                 confint(fit_without)["wt", ],
+                 p = coef(summary(fit_without))["wt", "Pr(>|t|)"],
+                 R2 = summary(fit_without)$r.squared))
+colnames(sensitivity) <- c("Slope", "CI lower", "CI upper", "p value", "R2")
+knitr::kable(sensitivity, digits = c(3, 3, 3, 12, 3))
+```
+
+**Answer:**
+
+The residual-versus-fitted plot has a U-shaped smooth, questioning linearity;
+the Q-Q plot has upper-tail departures, so normality is imperfect, while the
+scale-location plot has no strong funnel but does not establish constant variance,
+and independence cannot be checked from these plots or guaranteed by these
+observational, nonrandomly sampled cars.
+The residual-versus-leverage plot and Cook's distances identify row `r i`,
+the **`r dat$car[i]`** (`r fmt(dat$wt[i] * 1000, 0)` lb,
+`r fmt(dat$mpg[i], 1)` mpg, `r dat$hp[i]` hp, `r dat$cyl[i]` cylinders),
+as most influential, with Cook's $D=`r fmt(cook[i], 3)`$.
+Removing it changes the slope from `r fmt(coef(fit)["wt"], 3)` to
+`r fmt(coef(fit_without)["wt"], 3)` mpg per 1,000 lb, with 95% CI
+[`r fmt(confint(fit_without)["wt", 1], 3)`,
+`r fmt(confint(fit_without)["wt", 2], 3)`], so the negative association remains
+strong; I retain the car because influence alone is not evidence of a data error.
+
+# 7. Transformation
+
+```{r transformation}
+# Box-Cox is valid here because every mpg value is positive.
+bc <- MASS::boxcox(fit, lambda = seq(-2, 2, by = 0.01),
+                   xlab = expression(lambda), ylab = "Profile log likelihood")
+cutoff <- max(bc$y) - qchisq(0.95, df = 1) / 2
+lambda_best <- bc$x[which.max(bc$y)]
+lambda_ci <- range(bc$x[bc$y >= cutoff])  # Approximate profile interval on grid
+c(best_lambda = lambda_best, lower = lambda_ci[1], upper = lambda_ci[2])
+fit_t <- lm(log(mpg) ~ wt, data = dat)
+summary(fit_t)
+log_ci <- confint(fit_t)
+log_ci
+percent_change <- 100 * (exp(coef(fit_t)["wt"]) - 1)
+percent_ci <- 100 * (exp(log_ci["wt", ]) - 1)
+c(percent_change = percent_change, lower = percent_ci[1], upper = percent_ci[2])
+```
+
+```{r transformation-comparison, fig.width=9, fig.height=4.5}
+par(mfrow = c(1, 2), mar = c(4, 4, 3, 1))
+for (model in list(fit, fit_t)) {
+  plot(fitted(model), resid(model), pch = 19, col = "#22577A",
+       xlab = "Fitted values", ylab = "Residuals",
+       main = if (identical(model, fit)) "Original: mpg ~ wt" else "Log: log(mpg) ~ wt")
+  abline(h = 0, lty = 2, col = "gray50")
+  lines(lowess(fitted(model), resid(model)), col = "#BD4F13", lwd = 2)
+}
+par(mfrow = c(1, 1))
+```
+
+```{r transformed-diagnostics, fig.width=9, fig.height=8}
+par(mfrow = c(2, 2), mar = c(4, 4, 2, 1))
+plot(fit_t, labels.id = seq_len(nrow(dat)))
+par(mfrow = c(1, 1))
+```
+
+```{r transformed-sensitivity}
+fit_t_without <- lm(log(mpg) ~ wt, data = dat[-i, ])
+knitr::kable(data.frame(
+  Model = c("All cars", "Without Chrysler Imperial"),
+  Log_slope = c(coef(fit_t)["wt"], coef(fit_t_without)["wt"]),
+  Percent_change_per_1000_lb = 100 *
+    (exp(c(coef(fit_t)["wt"], coef(fit_t_without)["wt"])) - 1)
+), digits = 3)
+```
+
+**Answer:**
+
+Box-Cox gives a maximum near $\lambda=`r fmt(lambda_best)`$ and an approximate
+95% profile interval [`r fmt(lambda_ci[1])`, `r fmt(lambda_ci[2])`], which
+excludes 1 and includes 0, supporting a log response; the fitted model is
+$\widehat{\log(\mathrm{mpg})}=`r fmt(coef(fit_t)[1], 4)`
+`r fmt(coef(fit_t)[2], 4)`\,\mathrm{wt}$.
+An additional 1,000 lb multiplies the fitted geometric mean mpg by
+`r fmt(exp(coef(fit_t)["wt"]), 3)` (also the fitted median under normal log-errors),
+or a `r fmt(abs(percent_change), 1)`% decrease, with a 95% interval for that
+decrease of `r fmt(abs(percent_ci[2]), 1)`% to `r fmt(abs(percent_ci[1]), 1)`%.
+I would report the log model because its residual smooth is closer to horizontal
+and its Q-Q plot is closer to a line, although some curvature, unequal spread,
+and Chrysler Imperial influence remain (deleting that car gives slope
+`r fmt(coef(fit_t_without)["wt"], 3)`); its $R^2$
+of `r fmt(summary(fit_t)$r.squared, 3)` describes **log-mpg** variation and cannot
+be compared directly with the original mpg $R^2$ to choose a model.
+
+# 8. Wrap-up
+
+**Answer (3–5 sentences: your answer to the question, the key estimate with its uncertainty, how well the model fits, one limitation):**
+
+Heavier cars in `mtcars` tend to have lower fuel economy.
+In the preferred log model, an additional 1,000 lb is associated with
+`r fmt(abs(percent_change), 1)`% lower fitted geometric mean mpg (95% CI:
+`r fmt(abs(percent_ci[2]), 1)`% to `r fmt(abs(percent_ci[1]), 1)`% lower).
+Weight accounts for `r fmt(100 * summary(fit_t)$r.squared, 1)`% of the observed
+variation in log-mpg, and the residual plots improve after transformation,
+although some model imperfections remain.
+The original linear model estimates `r fmt(abs(coef(fit)["wt"]))` fewer mpg per
+1,000 lb (95% CI: `r fmt(abs(coef_ci["wt", 2]))` to
+`r fmt(abs(coef_ci["wt", 1]))` fewer), accounting for
+`r fmt(100 * fit_summary$r.squared, 1)`% of mpg variation.
+Because these 32 historical cars are an observational sample and weight is
+related to other characteristics such as horsepower, the association does not
+establish a causal effect or necessarily generalize to modern cars.
+
+# Bonus: Bootstrap the slope
+
+```{r bootstrap}
+set.seed(41004)
+B <- 10000L
+boot_slopes <- replicate(B, {
+  rows <- sample.int(nrow(dat), size = nrow(dat), replace = TRUE)
+  unname(coef(lm(mpg ~ wt, data = dat[rows, ]))["wt"])
+})
+stopifnot(length(boot_slopes) == B, all(is.finite(boot_slopes)))
+boot_ci <- quantile(boot_slopes, probs = c(0.025, 0.975))
+knitr::kable(rbind("Pairs bootstrap percentile" = boot_ci,
+                   "Model t-based" = coef_ci["wt", ]), digits = 3,
+             caption = "95% slope intervals for the original mpg ~ wt model.")
+hist(boot_slopes, breaks = 40, col = "#B7D8EA", border = "white",
+     main = "Pairs bootstrap: original-model slope",
+     xlab = "Slope (mpg per 1,000 lb)")
+abline(v = boot_ci, col = "#22577A", lty = 1, lwd = 2)
+abline(v = coef_ci["wt", ], col = "#BD4F13", lty = 2, lwd = 2)
+legend("topleft", c("Bootstrap percentile", "Model t-based"),
+       col = c("#22577A", "#BD4F13"), lty = c(1, 2), lwd = 2, bty = "n")
+```
+
+**Answer (how do the bootstrap and t-based intervals compare, and why might they differ?):**
+
+For the original-model slope, 10,000 pairs resamples give a percentile 95%
+interval of [`r fmt(boot_ci[1], 3)`, `r fmt(boot_ci[2], 3)`], compared with
+the t-based interval [`r fmt(coef_ci["wt", 1], 3)`,
+`r fmt(coef_ci["wt", 2], 3)`] mpg per 1,000 lb; both support a negative association,
+but the bootstrap interval is wider and extends farther toward negative slopes.
+Pairs resampling allows the weights and the frequency of influential cars to
+vary, while the t interval conditions on the observed weights and uses the
+normal, constant-variance linear-error model, so skewness, influence, model
+misspecification, and finite-sample variability can produce different endpoints.
+The bootstrap still relies on treating rows as independent and representative,
+and does not repair curvature or selection bias.

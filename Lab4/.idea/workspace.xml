@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="4062b5dd-ba0d-460a-bc74-dccc68df63f2" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/../Lab_Session_2_Worksheet.pdf" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../STAT410_Lab2_workingdoc.Rmd" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../STAT410_Lab2_workingdoc.pdf" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../output/lab2/STAT410_Lab2_workingdoc.md" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../output/lab2/figures/A.11-1.pdf" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../output/lab2/figures/A.3-1.pdf" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../output/lab2/figures/A.4-1.pdf" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../output/lab2/figures/B.1-1.pdf" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../output/lab2/figures/B.7-1.pdf" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../output/lab2/figures/residual-plots-1.pdf" beforeDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="EmbeddingIndexingInfo">
+    <option name="cachedIndexableFilesCount" value="3" />
+    <option name="fileBasedEmbeddingIndicesEnabled" value="true" />
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$/.." />
+  </component>
+  <component name="McpProjectServerCommands">
+    <commands />
+    <urls />
+  </component>
+  <component name="ProjectColorInfo"><![CDATA[{
+  "associatedIndex": 8
+}]]></component>
+  <component name="ProjectId" id="3Khwa2KIQuT4XYg6ab2Up1PUEiN" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RunOnceActivity.MCP Project settings loaded": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "git-widget-placeholder": "main",
+    "last_opened_file_path": "/Users/xavi/DataSpell/stat410/Lab4"
+  }
+}]]></component>
+  <component name="SharedIndexes">
+    <attachedChunks>
+      <set>
+        <option value="bundled-python-sdk-bf879d056d4a-297dacbbd45d-com.jetbrains.pycharm.ds.sharedIndexes.bundled-DS-253.30387.154" />
+      </set>
+    </attachedChunks>
+  </component>
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="4062b5dd-ba0d-460a-bc74-dccc68df63f2" name="Changes" comment="" />
+      <created>1792023167450</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1792023167450</updated>
+    </task>
+    <servers />
+  </component>
+</project>
