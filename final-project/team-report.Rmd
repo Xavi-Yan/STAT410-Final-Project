@@ -35,7 +35,7 @@ model_labels <- c(
   openrouter_baidu_ernie_5_5_flash_preview = "ERNIE"
 )
 
-df <- read_csv("stat410_benchmark_results_FINAL_V3.csv", show_col_types = FALSE) %>%
+df <- read_csv("data/benchmark-results.csv", show_col_types = FALSE) %>%
   mutate(
     latency_sec = latency_ms / 1000,
     log_latency = log(latency_sec),
@@ -405,7 +405,7 @@ We regressed quality on log latency, controlling for model, category and difficu
 
 ## A. How to reproduce this report
 
-Place this `.Rmd` file and `stat410_benchmark_results_FINAL_V3.csv` in the same folder, install the packages `rmarkdown`, `knitr`, `readr`, `dplyr` and `ggplot2`, and knit. The figures and appendix tables are computed from the CSV; the main text reports the results from the submitted dataset. No AI API is called.
+Keep `data/benchmark-results.csv` alongside this report in the repository layout. Install `rmarkdown`, `knitr`, `readr`, `dplyr` and `ggplot2`, then knit this file. The figures and appendix tables are computed from the CSV; the main text reports the results from the submitted dataset. No AI API is called.
 
 ## B. Prompt-design and data-collection protocol
 

@@ -1,6 +1,6 @@
 ---
 title: "Lab 2 Working Document"
-author: "[YOUR NAME HERE]"
+author: "Xavier Yan"
 output: pdf_document
 date: "9/16/2026"
 fontsize: 10pt
@@ -11,8 +11,7 @@ geometry: margin=0.8in
 knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE,
                       error = FALSE,
                       fig.width = 6.4, fig.height = 3.6,
-                      fig.align = "center", dev = "pdf",
-                      fig.path = "output/lab2/figures/")
+                      fig.align = "center", dev = "pdf")
 options(width = 78, digits = 6)
 ```
 

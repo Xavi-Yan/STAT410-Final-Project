@@ -1,0 +1,218 @@
+---
+title: "STAT 410 Final Project: Section 2, Focused Regression Analysis"
+author: "Xavier Yan (xy65@rice.edu)"
+date: "2026-12-04"
+output: pdf_document
+---
+
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE,
+                      fig.align = "center")
+library(readr)
+library(dplyr)
+library(ggplot2)
+theme_set(theme_minimal(base_size = 10))
+set.seed(410)  # makes the jittered points in plot (b) reproducible
+```
+
+```{r data}
+# Short display names; Gemini is the reference level for the regression
+model_labels <- c(
+  gemini_3_5_flash_lite                    = "Gemini",
+  groq_gpt_oss_120b                        = "GPT-OSS",
+  openrouter_baidu_ernie_5_5_flash_preview = "ERNIE"
+)
+
+df <- read_csv("data/benchmark-results.csv", show_col_types = FALSE) %>%
+  mutate(
+    latency_sec = latency_ms / 1000,
+    log_latency = log(latency_sec),
+    model       = factor(unname(model_labels[model]),
+                         levels = c("Gemini", "GPT-OSS", "ERNIE")),
+    category    = factor(category,
+                         levels = c("Explanation/Strategy", "Factual", "Quantitative")),
+    difficulty  = as.numeric(difficulty),
+    # Centered prompt length: model coefficients then compare models at an
+    # average-length prompt instead of an impossible 0-word prompt
+    words_c     = prompt_words - mean(prompt_words)
+  )
+
+stopifnot(!anyNA(df$model), !anyNA(df$category), !anyNA(df$difficulty),
+          all(df$latency_sec > 0))
+
+mean_words <- mean(df$prompt_words)
+n_obs      <- nrow(df)
+n_prompts  <- n_distinct(df$prompt_id)
+
+# Descriptive numbers used in the text
+med_model <- tapply(df$latency_sec, df$model, median)
+iqr_model <- tapply(df$latency_sec, df$model, IQR)
+med_cat   <- tapply(df$latency_sec, df$category, median)
+med_diff  <- tapply(df$latency_sec, df$difficulty, median)
+resp_cat  <- tapply(df$response_words, df$category, median)
+slowest   <- df[which.max(df$latency_sec), ]
+share_5s  <- mean(df$latency_sec <= 5)
+n_over_10 <- sum(df$latency_sec > 10)
+```
+
+## 2. Focused regression analysis
+
+**Data and model.** The outcome is response latency in seconds for each of the `r n_obs` prompt--model runs (`r n_prompts` sports prompts, each sent to 3 models). Predictors are the model (Gemini 3.5 Flash Lite as reference, GPT-OSS-120B served by Groq, and Baidu ERNIE 5.5 Flash Preview via OpenRouter), prompt length in words, the prespecified difficulty level (1--3, entered as numeric), prompt category (Explanation/Strategy as reference, Factual, Quantitative), and a model $\times$ prompt-length interaction. Prompt length is centered at its mean (`r sprintf("%.1f", mean_words)` words), so each model coefficient compares models at an average-length prompt. We fit the same specification to latency and to log(latency):
+
+$$y_i = \beta_0 + \beta_{\text{model}[i]} + \beta_1\,\text{words}^{c}_i + \beta_2\,\text{difficulty}_i + \gamma_{\text{category}[i]} + \delta_{\text{model}[i]}\,\text{words}^{c}_i + \varepsilon_i, \qquad y_i \in \{\text{latency}_i,\ \log \text{latency}_i\}.$$
+
+```{r plots, fig.width=3.6, fig.height=3.1, out.width="32%", fig.show="hold"}
+model_cols   <- c(Gemini = "#257de0", "GPT-OSS" = "#f47230", ERNIE = "#00b894")
+model_shapes <- c(Gemini = 16, "GPT-OSS" = 17, ERNIE = 15)
+
+p_words <- ggplot(df, aes(prompt_words, latency_sec, colour = model, shape = model)) +
+  geom_point(alpha = 0.75, size = 1.6) +
+  geom_smooth(method = "lm", formula = y ~ x, se = FALSE, linewidth = 0.7) +
+  scale_y_log10() +
+  scale_colour_manual(values = model_cols) +
+  scale_shape_manual(values = model_shapes) +
+  labs(title = "(a) Latency vs. prompt length",
+       x = "Prompt length (words)", y = "Latency (s, log scale)",
+       colour = NULL, shape = NULL) +
+  theme(legend.position = "bottom", panel.grid.minor = element_blank())
+
+p_models <- ggplot(df, aes(model, latency_sec, fill = model)) +
+  geom_boxplot(alpha = 0.45, outlier.shape = NA, width = 0.6) +
+  geom_jitter(aes(colour = model), width = 0.15, alpha = 0.7, size = 1.2) +
+  scale_y_log10() +
+  scale_fill_manual(values = model_cols) +
+  scale_colour_manual(values = model_cols) +
+  labs(title = "(b) Latency by model", x = NULL, y = "Latency (s, log scale)") +
+  theme(legend.position = "none", panel.grid.minor = element_blank())
+
+p_diff <- ggplot(df, aes(category, latency_sec, fill = factor(difficulty))) +
+  geom_boxplot(outlier.size = 0.8, width = 0.7) +
+  scale_y_log10() +
+  scale_fill_manual(values = c("1" = "#e3e3e3", "2" = "#a8a8a8", "3" = "#6b6b6b")) +
+  scale_x_discrete(labels = c("Explanation/\nStrategy", "Factual", "Quantitative")) +
+  labs(title = "(c) Latency by category and difficulty",
+       x = NULL, y = "Latency (s, log scale)", fill = "Difficulty") +
+  theme(legend.position = "bottom", panel.grid.minor = element_blank())
+
+p_words
+p_models
+p_diff
+```
+
+**Exploratory plots.** Latency is strongly right-skewed: `r sprintf("%.0f%%", 100 * share_5s)` of runs finished within 5 seconds, but `r n_over_10` took over 10 s, the longest being `r sprintf("%.1f", slowest$latency_sec)` s (`r slowest$prompt_id`, `r as.character(slowest$model)`). For that reason all three panels use a log axis. In (a) the fitted lines are close to flat, so prompt length explains little within the 9--74-word range we used. In (b) Gemini and GPT-OSS have similar medians (`r sprintf("%.1f", med_model["Gemini"])` and `r sprintf("%.1f", med_model["GPT-OSS"])` s), while ERNIE is slower (median `r sprintf("%.1f", med_model["ERNIE"])` s) and more variable (IQR `r sprintf("%.1f", iqr_model["ERNIE"])` s vs. about `r sprintf("%.1f", iqr_model["Gemini"])` s). In (c) latency rises with difficulty (medians `r paste(sprintf("%.1f", med_diff), collapse = ", ")` s for levels 1--3), and Explanation/Strategy prompts are slowest (median `r sprintf("%.1f", med_cat["Explanation/Strategy"])` s). Those prompts also drew much longer answers (median `r resp_cat["Explanation/Strategy"]` words vs. `r resp_cat["Factual"]` for Factual).
+
+```{r fits}
+fit_raw <- lm(latency_sec ~ model + words_c + difficulty + category + model:words_c,
+              data = df)
+fit_log <- lm(log_latency ~ model + words_c + difficulty + category + model:words_c,
+              data = df)
+
+scale_stats <- function(fit) {
+  c(r2      = summary(fit)$r.squared,
+    adj_r2  = summary(fit)$adj.r.squared,
+    cor_abs = cor(abs(resid(fit)), fitted(fit)),
+    sw_p    = shapiro.test(resid(fit))$p.value,
+    max_sr  = max(abs(rstandard(fit))),
+    max_cd  = max(cooks.distance(fit)))
+}
+s_raw <- scale_stats(fit_raw)
+s_log <- scale_stats(fit_log)
+cd_top <- df[which.max(cooks.distance(fit_raw)), ]
+raw_p  <- summary(fit_raw)$coefficients[, 4]
+log_p  <- summary(fit_log)$coefficients[, 4]
+n_terms <- length(raw_p) - 1
+n_sig_raw <- sum(raw_p[-1] < 0.05)
+n_sig_log <- sum(log_p[-1] < 0.05)
+
+fmt_col <- function(s) c(sprintf("%.3f", s[c("r2", "adj_r2", "cor_abs")]),
+                         format.pval(s["sw_p"], digits = 2),
+                         sprintf("%.2f", s[c("max_sr", "max_cd")]))
+scale_tab <- data.frame(
+  Check = c("R-squared", "Adjusted R-squared",
+            "Cor(abs. residual, fitted)", "Shapiro-Wilk p-value",
+            "Largest abs. standardized residual", "Largest Cook's distance"),
+  Raw = fmt_col(s_raw),
+  Log = fmt_col(s_log)
+)
+knitr::kable(scale_tab, align = "lrr",
+             col.names = c("Diagnostic", "Raw: latency_sec", "Log: log(latency_sec)"),
+             caption = "Same regression fit on the raw and log latency scales.")
+```
+
+```{r diag, fig.width=4.6, fig.height=2.4, out.width="49%", fig.show="hold"}
+diag_df <- bind_rows(
+  data.frame(scale = "Raw: latency_sec", fitted = fitted(fit_raw),
+             resid = resid(fit_raw), std_resid = rstandard(fit_raw)),
+  data.frame(scale = "Log: log(latency_sec)", fitted = fitted(fit_log),
+             resid = resid(fit_log), std_resid = rstandard(fit_log))
+) %>%
+  mutate(scale = factor(scale, levels = c("Raw: latency_sec", "Log: log(latency_sec)")))
+
+ggplot(diag_df, aes(fitted, resid)) +
+  geom_hline(yintercept = 0, linetype = "dashed", colour = "gray50") +
+  geom_point(alpha = 0.6, size = 1.1) +
+  geom_smooth(method = "loess", formula = y ~ x, se = FALSE,
+              linewidth = 0.7, colour = "#257de0") +
+  facet_wrap(~ scale, scales = "free") +
+  labs(title = "Residuals vs. fitted", x = "Fitted value", y = "Residual")
+
+ggplot(diag_df, aes(sample = std_resid)) +
+  stat_qq(alpha = 0.6, size = 1.1) +
+  stat_qq_line(colour = "#257de0", linewidth = 0.7) +
+  facet_wrap(~ scale, scales = "free") +
+  labs(title = "Normal Q-Q of standardized residuals",
+       x = "Theoretical quantile", y = "Standardized residual")
+```
+
+**Raw vs. log scale.** On the raw scale the model explains little (R^2^ = `r sprintf("%.2f", s_raw["r2"])`). The residual spread grows with the fitted value, and a single run (`r cd_top$prompt_id`, `r as.character(cd_top$model)`, `r sprintf("%.1f", cd_top$latency_sec)` s) has a Cook's distance of `r sprintf("%.2f", s_raw["max_cd"])` and a standardized residual of `r sprintf("%.1f", s_raw["max_sr"])`. Only `r n_sig_raw` of the `r n_terms` predictor terms reach p < 0.05, compared with `r n_sig_log` on the log scale. On the log scale, R^2^ rises to `r sprintf("%.2f", s_log["r2"])`, the link between residual size and fitted value weakens (correlation `r sprintf("%.2f", s_raw["cor_abs"])` to `r sprintf("%.2f", s_log["cor_abs"])`), and the largest Cook's distance falls to `r sprintf("%.2f", s_log["max_cd"])`. The log residuals are still heavier-tailed than normal (Shapiro--Wilk p = `r format.pval(s_log["sw_p"], digits = 2)`). The few very slow runs drive this, and Section 4 examines them. Overall the log scale is clearly more defensible, and **we use log(latency) as the final model.**
+
+```{r coefs}
+ct <- summary(fit_log)$coefficients
+stopifnot(identical(rownames(ct), c(
+  "(Intercept)", "modelGPT-OSS", "modelERNIE", "words_c", "difficulty",
+  "categoryFactual", "categoryQuantitative",
+  "modelGPT-OSS:words_c", "modelERNIE:words_c")))
+
+pct_change <- function(b) 100 * (exp(b) - 1)
+coef_tab <- data.frame(
+  Term = c("Intercept",
+           "Model: GPT-OSS vs. Gemini", "Model: ERNIE vs. Gemini",
+           "Prompt length (per word, centered)", "Difficulty (per level)",
+           "Category: Factual vs. Expl./Strategy",
+           "Category: Quantitative vs. Expl./Strategy",
+           "GPT-OSS x prompt length", "ERNIE x prompt length"),
+  Estimate = sprintf("%.3f", ct[, 1]),
+  SE       = sprintf("%.3f", ct[, 2]),
+  p        = format.pval(ct[, 4], digits = 2, eps = 0.001),
+  Pct      = c("", sprintf("%+.1f%%", pct_change(ct[-1, 1])))
+)
+knitr::kable(coef_tab, align = "lrrrr",
+             col.names = c("Term", "Estimate", "SE", "p-value",
+                           "Multiplicative effect on latency"),
+             caption = "Final model: log(latency_sec) regression coefficients.")
+
+b   <- coef(fit_log)
+pv  <- ct[, 4]
+fmt_p   <- function(p) if (p < 0.001) "p < 0.001" else sprintf("p = %.3f", p)
+pct_abs <- function(x) sprintf("%.0f%%", abs(pct_change(x)))
+
+# Interaction: model-specific prompt-length slopes, as % change per 10 words
+slope10 <- pct_change(10 * c(b["words_c"],
+                             b["words_c"] + b["modelGPT-OSS:words_c"],
+                             b["words_c"] + b["modelERNIE:words_c"]))
+names(slope10) <- levels(df$model)
+int_test <- anova(update(fit_log, . ~ . - model:words_c), fit_log)
+int_F <- int_test$F[2]
+int_p <- int_test$`Pr(>F)`[2]
+```
+
+**Interpreting the final model.** Because the outcome is log latency, a coefficient *b* multiplies predicted latency by e^*b*^, a change of 100(e^*b*^ - 1)%, holding the other predictors fixed (Table 2).
+
+- *Model.* For an average-length prompt of the same category and difficulty, ERNIE is about `r pct_abs(b["modelERNIE"])` slower than Gemini (`r fmt_p(pv["modelERNIE"])`). GPT-OSS is estimated `r pct_abs(b["modelGPT-OSS"])` faster than Gemini, but that difference is not statistically significant (`r fmt_p(pv["modelGPT-OSS"])`).
+- *Difficulty.* Each one-level increase in prespecified difficulty raises latency by about `r pct_abs(b["difficulty"])` (`r fmt_p(pv["difficulty"])`). That is a much smaller effect than the category gaps, and it is only borderline significant.
+- *Category.* Compared with Explanation/Strategy prompts, Factual prompts are about `r pct_abs(b["categoryFactual"])` faster (`r fmt_p(pv["categoryFactual"])`) and Quantitative prompts about `r pct_abs(b["categoryQuantitative"])` faster (`r fmt_p(pv["categoryQuantitative"])`). This is consistent with explanation prompts drawing longer answers.
+- *Prompt length.* With the other predictors fixed, we find no evidence that longer prompts take longer (`r sprintf("%+.1f%%", pct_change(b["words_c"]))` per word for Gemini, `r fmt_p(pv["words_c"])`).
+- *Interaction (model $\times$ prompt length).* The interaction asks whether some models slow down more than others as prompts get longer. The estimated effect of 10 extra words is `r sprintf("%+.1f%%", slope10["Gemini"])` for Gemini, `r sprintf("%+.1f%%", slope10["GPT-OSS"])` for GPT-OSS, and `r sprintf("%+.1f%%", slope10["ERNIE"])` for ERNIE. A joint F-test of the two interaction terms gives F = `r sprintf("%.2f", int_F)` (p = `r sprintf("%.2f", int_p)`), so the data show no difference in how sensitive the three models are to prompt length. Because all our prompts are short, this says nothing about much longer prompts.
+
+These estimates describe only the three model endpoints, the `r n_prompts` sports prompts, and the collection conditions of this study (December 2--3, 2026). They do not show that one AI system is faster in general.
