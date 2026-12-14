@@ -25,7 +25,7 @@ The team sent 50 sports prompts to three hosted model endpoints, yielding 150 ti
 
 Both final-project reports use the [submitted benchmark CSV](final-project/data/benchmark-results.csv). Each row records one prompt–endpoint run, including prompt metadata, latency, and a quality score. The labs use built-in R datasets and a small example defined in the notebook. Rendering uses local data and requires no API credentials.
 
-Install R and Pandoc (bundled with RStudio). PDF output also requires LaTeX. Install the R packages from the R console.
+Install R and Pandoc (usually bundled with RStudio). PDF output also requires LaTeX. Install the R packages from the R console.
 
 ```r
 install.packages(c("rmarkdown", "knitr", "readr", "dplyr", "ggplot2", "MASS", "car"))
