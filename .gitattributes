@@ -1,0 +1,5 @@
+# Include the source notebooks in GitHub's language statistics.
+*.Rmd linguist-detectable
+
+# Keep the rendered lab report available as a generated artifact.
+labs/04-fuel-economy/fuel-economy.html linguist-generated
